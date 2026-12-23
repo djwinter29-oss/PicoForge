@@ -26,6 +26,9 @@ const run = async (name, action) => {
     report(name);
   } catch (error) {
     report(name, error);
+  } finally {
+    page.querySelector("#settings-dialog")?.close();
+    page.querySelector("#benchmark-dialog")?.close();
   }
 };
 
@@ -191,6 +194,8 @@ await waitFor(() => page.querySelector("#connection-label").textContent === "Con
   "mock board did not connect");
 
 const configureRadio = radio => {
+  const settings = page.querySelector("#settings-dialog");
+  if (!settings.open) page.querySelector("#settings-open").click();
   const button = page.querySelector(`#${radio.id === "settings-wifi" ? "wifi" : "ble"}-configure`);
   button.focus();
   button.click();

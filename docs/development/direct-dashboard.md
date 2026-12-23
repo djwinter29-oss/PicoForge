@@ -62,6 +62,8 @@ Expiry is three times the current poll interval. Input-report freshness follows 
 
 ## Host Tests and Type Checks
 
+Activate the [shared test environment](README.md#python-test-environment) before running Python tests.
+
 ```sh
 node host/direct/tests/run-tests.mjs
 python3 -m unittest discover -s host/direct/tests -p 'test_*.py'
@@ -85,7 +87,7 @@ additive listeners and await asynchronous handlers.
 | `tests/integration/` | Composition roots and cross-layer scenarios |
 | `tests/contracts/` | Architecture and test-layout invariants |
 | `tests/web/` | HTML and asset contracts |
-| `tests/browser/` | Chromium interaction checks and their pinned dependency |
+| `tests/browser/` | Chromium interaction checks and their latest test-only dependency |
 | `tests/types/` | Static-only negative type contracts; never run with Node |
 | `tests/support/` | Shared Direct-only fixtures |
 | `tests/test_server.py` | Root-level server behavior |
@@ -96,10 +98,9 @@ types. Typing is incremental: the wider configuration still permits implicit `an
 
 ## Browser Checks
 
-Install the pinned test-only dependency and Chromium, then run:
+Use the [`browser` profile](README.md#python-test-environment). Install Chromium once, then run:
 
 ```sh
-python3 -m pip install -r host/direct/tests/browser/requirements.txt
 python3 -m playwright install chromium
 python3 host/direct/tests/browser/run.py
 ```
@@ -134,6 +135,6 @@ terminal bridge.
 ## Hardware Qualification
 
 Host and browser mocks do not qualify physical USB/BLE timing, staging cleanup, or forced-save behavior.
-Follow the [Direct board procedure](firmware-testing.md#direct-dashboard-board-checks).
+Follow the [Direct board procedure](hardware-validation.md#direct-dashboard-board-checks).
 Record each board/OS/browser combination separately, and mark untested combinations as
 [qualification gaps](../evidence/README.md).

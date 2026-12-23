@@ -17,6 +17,10 @@ downloaded package, use [Getting Started](../getting-started.md#download-and-ver
 | [Publish Python to PyPI](../../.github/workflows/publish-pypi.yml) | Successful tag-release workflow completion or manual retry: publishes the verified released wheel. |
 | [Publish Direct Pages](../../.github/workflows/publish-direct.yml) | Successful tag-release workflow completion or manual retry: deploys the verified released Direct archive. |
 
+PR Check builds the [release board and transport combinations](#version-and-firmware-packages) and a variant
+with both optional modules disabled for each pair. It runs repository contracts, integrity regressions and MSC
+artifact checks against normal builds, and PIO timing models only for SDIO_PIO.
+
 The publication flow is **validate → build packages → GitHub Release → independent PyPI and Pages publication**.
 The detailed gates, permissions, retry rules, and package contents are defined below.
 
@@ -26,7 +30,7 @@ Treat a release as a versioned foundation, not a promise that every downstream w
 Before tagging:
 
 - Confirm the intended revision passes the relevant firmware, host, and repository checks described in
-  [firmware testing](firmware-testing.md) and [host development](host-tools.md).
+  [firmware testing](firmware.md) and [host development](host-tools.md).
 - Review [qualification gaps](../evidence/README.md) and link applicable evidence in the release notes.
   Distinguish implemented features from physical qualification.
 - Confirm the [README](../../README.md) and guides describe the packaged revision, supported configurations, and
@@ -88,16 +92,12 @@ the originating workflow commit, and verify the downloaded asset against the rel
 A failure in either workflow does not remove the release.
 They also accept an existing published release tag through manual dispatch for retries; neither rebuilds the asset.
 `publish-dotnet.yml` supports manual packaging of an existing tag as Actions artifacts without modifying a release.
-Rerun only failed jobs after fixing external configuration; PyPI versions are immutable.
-
-An existing empty public release does not need to be returned to draft. If publication fails, rerun only the failed
-job to complete uploads. Publish corrections to distributed packages under a new version; PyPI cannot replace versions.
+After fixing external configuration, rerun only the failed jobs. An empty public release need not return to draft.
+Publish corrections to distributed packages under a new version; PyPI cannot replace versions.
 
 Packaging is gated on the reusable host-validation workflow: Ceedling firmware tests, Python host tests on
 3.10 and 3.12, independent Direct and Python/.NET frontend tests, and .NET host tests.
-Each release matrix entry builds one firmware image. PR matrix entries build
-both the normal image and a benchmark- and wireless-disabled variant. Runtime
-clock selection remains a boot setting and does not multiply release artifacts.
+Each release matrix entry builds one firmware image. Runtime clock selection does not multiply release artifacts.
 
 ## Publishing setup
 
@@ -129,13 +129,9 @@ The UTC date in image filenames therefore stays fixed when rebuilding the same c
 tags; local builds can set the same variable explicitly. Without it, local filenames use the configuration date.
 This stabilizes the date input, not a guarantee of bit-for-bit reproducibility across toolchains or build paths.
 
-The SDK defaults are 125 MHz on RP2040 and 150 MHz on RP2350. The dashboard can apply supported runtime clocks;
-150 MHz is an overclock on RP2040, and 250 MHz is an overclock on both MCUs; runtime clock changes never
-alter the core voltage. Accepted SDK clock configuration does not establish hardware safety.
-Storage speed is a saved runtime profile, not a release-build switch. With no valid saved record, the target is
-25 MHz; flashing a release does not erase existing settings. See [SD-card speed](../reference/settings.md#sd-card-speed)
-for requested versus effective clocks and [build configuration](../reference/build-configuration.md) for compile-time
-options. The `-HS` suffix retained on SDIO release package names is not a guarantee of the active speed profile.
+Flashing a release preserves [saved clock and storage profiles](../reference/settings.md). The `-HS` suffix on
+SDIO packages does not guarantee the active bus speed. Check [clock limits](../reference/settings.md#system-clock)
+before overclocking; SDK acceptance does not establish hardware safety.
 
 Product release remains blocked on allocation/owner approval of a USB identity. `0xCAFE:0x4011` is the documented
 development VID/PID and remains unchanged; it must not be represented as an allocated product identity.

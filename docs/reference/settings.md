@@ -6,7 +6,7 @@ PicoForge keeps a small set of **next-boot settings** in one reserved flash sect
 shared SD-card speed profile, the wireless service switches and the private wireless credentials. They are changed at
 runtime, saved as one verified record, and take effect only at the next boot. This document owns the record format,
 the load/stage/save lifecycle, flash safety and how each setting is applied. The wire encoding of the settings
-commands is owned by the [USB HID reference](usb-hid.md); radio behavior is in
+commands is defined in the [HID control report](hid-control.md); radio behavior is in
 [wireless integration](../development/wireless-integration.md).
 
 On this page: [RAM lifecycle](#ram-copy-lifecycle) / [saving](#saving) / [record format](#record-format) /
@@ -214,7 +214,7 @@ its offset is derived from the SDK board definition, not hard-coded. No other pr
   `pico_add_linker_script_override_path()` override of `pico_flash_region.ld` (the map shows `0x1ff000` /
   `0x3ff000`), so an oversized image fails to link. `PICO_FLASH_SIZE_BYTES` keeps the physical size;
   `pico_override_flash_size()` is not used because it would change it.
-- A post-link step ([check_settings_sector.cmake](../../firmware/check_settings_sector.cmake)) compares
+- A post-link step ([check_settings_sector.cmake](../../firmware/cmake/check_settings_sector.cmake)) compares
   `__flash_binary_end` with the reserved sector before UF2/BIN/HEX outputs are generated.
   `tests/contracts/test_settings_sector.py` runs it with images ending at, before and after the sector start for
   both flash sizes.
@@ -249,7 +249,8 @@ flowchart TD
   SDK already set.
 
 `SYS_CLK_HZ`, the `main.c` static assertion and the artifact name describe the **build** clock, not the runtime
-speed. Builds always use the SDK stock clock; select another clock through the saved profile, not a build override.
+speed. Builds use the SDK stock clock (125 MHz on RP2040, 150 MHz on RP2350); select another clock through the
+saved profile, not a build override.
 
 **Clock safety.** The selector offers values, not a guarantee that each one works on every board/MCU combination.
 150 MHz on RP2040 and 200/250 MHz are outside the respective MCU specifications, and QSPI flash is clocked from
@@ -288,16 +289,11 @@ profiles, including during HID input validation.
 
 ## Host Dashboard Settings
 
-HID Feature report `2` reads the saved settings as transport-neutral profiles; Feature report `20`, opcode `5`, saves
-them and reboots. The profile payload is a two-byte little-endian `system_clock_mhz`, one-byte `sdcard_profile`
-(`0` Standard, `1` High-Speed) and one-byte service switches (bit 0 Wi-Fi, bit 1 BLE, bit 2 TCP CLI). Report `2` also
-returns the board's GPIO configuration. Exact offsets and validation are in the [USB HID reference](usb-hid.md).
+Dashboards read [board configuration](usb-hid.md#report-id-2-board-configuration), verify the saved values in the
+[control result](hid-control.md) and refresh configuration on reconnect. For Python/.NET requests, see the
+[settings API](host-api.md#settings-api).
 
-The Python, .NET and Direct dashboards map these values to selectors and verify the saved values returned in the
-Feature `20` completion result:
-
-- **Save&Reboot** sends opcode `5`; firmware queues its deferred reboot only after a verified save. Failed or rejected
-  saves do not reboot. Opcode `2` remains the standalone reboot. Reconnection refreshes Feature `2`.
+- **Save&Reboot** queues a deferred reboot only after a verified save. Failed or rejected saves do not reboot.
 - **SD Card** is one speed selector. High-Speed is a request; the negotiated timing is reported separately because a
   card or transport may stay at Standard speed.
 - On W boards (capability bit 7) the dashboards also show **Wi-Fi**, **Bluetooth** and **TCP CLI** next-boot
@@ -308,13 +304,6 @@ Feature `20` completion result:
   a Control key is saved, and without a key the listener does not serve.
 - Bluetooth **Enabled** needs a saved or staged key; disabling Bluetooth erases the key on save.
 
-The Python/.NET `GET /api/status` response includes `settings_supported` and the saved values in
-`board_configuration` (.NET also sends a nullable `settings`).
-`POST /api/settings` requires the system clock, `sdcard_profile` and `radios`, and returns the values confirmed by the
-device. Unsupported values return HTTP 400; unsupported firmware or busy storage returns HTTP 409; HID failure returns
-HTTP 503. Normal writes are
-rejected while MSC or storage work owns the media; confirmed forced saving is the only exception.
-
 ### Forced Save and Reboot
 
 Profiles can be edited while the computer owns the USB drive, but normal saving and standalone reboot remain blocked.
@@ -324,8 +313,7 @@ corrupt the filesystem. Safely eject through the host OS first whenever possible
 Confirmation rechecks ownership, capability and idle storage, requires the same ownership state shown in the
 warning, and never silently changes the operation.
 
-`POST /api/settings` accepts an optional boolean `confirm_data_loss`, default `false`; only explicit `true` requests
-the forced path. Confirmation does not bypass busy work, self-tests, ownership transitions, sync failures or detach
+Confirmation does not bypass busy work, self-tests, ownership transitions, sync failures or detach
 failures. Device-side sync cannot flush the computer's cached writes; forced save is an explicitly accepted unsafe
 interruption, not a safe-eject guarantee or filesystem repair. The [HID reference](usb-hid.md#confirmed-save-and-reboot-while-shared)
 owns wire sequencing, result polling and reconnect behavior. After a successful reboot, MSC defaults off and automatic
@@ -342,4 +330,4 @@ tests interrupt the record at every byte boundary, check complete defaults with 
 verify recovery through a successful save. Separate system-clock tests exercise modelled clock and regulator APIs.
 
 For board-level settings checks, see the
-[Boot Settings Board Checks](../development/firmware-testing.md#boot-settings-board-checks).
+[Boot Settings Board Checks](../development/hardware-validation.md#boot-settings-board-checks).

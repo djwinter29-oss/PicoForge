@@ -230,6 +230,28 @@ const withConsoleFixture = async action => {
 
 await run("shared storage explains credential Save blocking and safe return releases it", async () => {
   await withDashboardFixture(async (fixture, page) => {
+    page.defaultView.frameElement.style.width = "440px";
+    page.querySelector("#settings-open").click();
+    const settings = page.querySelector("#settings-dialog");
+    check(settings.open && settings.scrollWidth <= settings.clientWidth,
+      "wireless settings overflow at an intermediate viewport");
+    page.querySelector("#settings-close").click();
+    const benchmark = page.querySelector("#benchmark-open");
+    check(!benchmark.disabled, "benchmark is unavailable with fresh card status");
+    benchmark.focus();
+    benchmark.click();
+    check(page.querySelector("#benchmark-dialog").open && page.querySelector("#self-test-disclosure").open,
+      "benchmark navigation did not expose the test");
+    page.querySelector("#benchmark-close").click();
+    check(page.activeElement === benchmark, "benchmark close did not restore focus");
+    benchmark.click();
+    fixture.patch({ msc: { enabled: true, transition_pending: false } });
+    await Promise.resolve();
+    check(page.querySelector("#benchmark-dialog").open && benchmark.disabled
+      && page.querySelector("#self-test-meter").hidden, "storage handoff stranded the benchmark dialog");
+    page.querySelector("#benchmark-close").click();
+    fixture.patch({ msc: { enabled: false, transition_pending: false } });
+    await Promise.resolve();
     page.querySelector("#direct-ble-generate").click();
     await Promise.resolve();
     fixture.patch({ msc: { enabled: true, transition_pending: false } });

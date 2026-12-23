@@ -11,6 +11,24 @@ from threading import Thread
 from playwright.sync_api import Browser, expect, sync_playwright
 
 
+def check_dashboard_navigation(browser: Browser, origin: str) -> None:
+    """Verify keyboard navigation and reflow without requiring a connected board."""
+    with browser.new_page(viewport={"width": 320, "height": 800}) as page:
+        page.goto(f"{origin}/web/index.html")
+        for opener_id, dialog_id in (("settings-open", "settings-dialog"),):
+            opener = page.locator(f"#{opener_id}")
+            opener.focus()
+            opener.press("Enter")
+            dialog = page.locator(f"#{dialog_id}")
+            expect(dialog).to_be_visible()
+            assert dialog.evaluate("(element) => element.scrollWidth <= element.clientWidth")
+            page.keyboard.press("Escape")
+            expect(dialog).to_be_hidden()
+            assert opener.evaluate("(element) => element === document.activeElement")
+        expect(page.locator("#benchmark-open")).to_be_disabled()
+        print("PASS dashboard dialog navigation, focus and narrow layout")
+
+
 def check_history(browser: Browser, origin: str) -> None:
     """Navigate real cached pages; require reload without resuming drafts or terminal output."""
     for target in ("index.html", "console.html?ipv4=192.168.1.9"):
@@ -32,7 +50,7 @@ def check_history(browser: Browser, origin: str) -> None:
             """)
             page.goto(f"{origin}/web/{target}")
             dashboard = target == "index.html"
-            page.wait_for_selector("#settings-clock" if dashboard else "#terminal")
+            page.wait_for_selector("#settings-open" if dashboard else "#terminal")
             page.evaluate("""dashboard => {
                 sessionStorage.setItem('picoforge.direct.pending-operation', JSON.stringify({
                     version: 2, kind: 'control', uid: '0102030405060708',
@@ -101,6 +119,7 @@ def main() -> None:
                     if len(results) != 9 or failures or errors:
                         raise AssertionError(f"Expected 9 checks, got {len(results)}; "
                                              f"failed assertions: {failures}; page errors: {errors}")
+                    check_dashboard_navigation(browser, origin)
                     check_history(browser, origin)
                 finally:
                     browser.close()

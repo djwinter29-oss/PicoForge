@@ -71,5 +71,6 @@ export function createStorageSection() {
     queryElement("#memory-note").hidden = !model.text["memory-note"];
     queryElement('[aria-labelledby="memory-title"]').hidden = model.hidden;
     queryElement('[aria-labelledby="self-test-title"]').hidden = model.selfTestHidden;
+    queryElement("button#benchmark-open").disabled = model.selfTestHidden;
   };
 }

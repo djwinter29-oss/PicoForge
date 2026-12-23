@@ -6,15 +6,14 @@ cmake_minimum_required(VERSION 3.13)
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 
-if(DEFINED PICO_SDK_PATH)
-    set(PICO_SDK_PATH_VALUE "${PICO_SDK_PATH}")
-elseif(DEFINED ENV{PICO_SDK_PATH})
-    set(PICO_SDK_PATH_VALUE "$ENV{PICO_SDK_PATH}")
-else()
-    set(PICO_SDK_PATH_VALUE "${CMAKE_CURRENT_LIST_DIR}/third_party/pico-sdk")
+if(NOT PICO_SDK_PATH)
+    set(PICO_SDK_PATH "$ENV{PICO_SDK_PATH}")
+endif()
+if(NOT PICO_SDK_PATH)
+    set(PICO_SDK_PATH "${CMAKE_CURRENT_LIST_DIR}/third_party/pico-sdk")
 endif()
 
-include("${PICO_SDK_PATH_VALUE}/external/pico_sdk_import.cmake")
+include("${PICO_SDK_PATH}/external/pico_sdk_import.cmake")
 
 if(DEFINED FREERTOS_KERNEL_PATH)
     set(FREERTOS_KERNEL_PATH_VALUE "${FREERTOS_KERNEL_PATH}")
@@ -27,7 +26,7 @@ endif()
 project(pico_forge C CXX ASM)
 
 set(PF_FIRMWARE_VERSION "0.0.0-dev" CACHE STRING "Firmware semantic version string")
-include("${CMAKE_CURRENT_LIST_DIR}/version.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/cmake/version.cmake")
 
 set(PF_SDCARD_TRANSPORT "SDIO_PIO" CACHE STRING "SD-card transport: SDIO_PIO or SPI")
 set_property(CACHE PF_SDCARD_TRANSPORT PROPERTY STRINGS SDIO_PIO SPI)
@@ -148,11 +147,7 @@ else()
     set(PF_SDCARD_ASSIGNMENT_SOURCE src/config/board_spi.c)
 endif()
 
-add_library(pf_sdcard STATIC
-    src/drivers/sdcard/sd.c
-    src/drivers/sdcard/sd_board.c
-    ${PF_SDCARD_BOARD_SOURCE}
-)
+add_library(pf_sdcard STATIC src/drivers/sdcard/sd.c)
 target_include_directories(pf_sdcard PUBLIC
     "${CMAKE_CURRENT_LIST_DIR}/src"
     "${CMAKE_CURRENT_LIST_DIR}/src/drivers/sdcard"
@@ -161,17 +156,19 @@ target_link_libraries(pf_sdcard PUBLIC
     pf_sdcard_protocol
     ${PF_SDCARD_BACKEND}
     hardware_gpio
-    pf_boot_config
 )
 
 if(PF_SDCARD_PORT STREQUAL "FREERTOS")
+    # Only the application uses the board binding and its saved speed profile.
     target_sources(pf_sdcard PRIVATE
+        src/drivers/sdcard/sd_board.c
+        ${PF_SDCARD_BOARD_SOURCE}
         src/drivers/sdcard/sd_port_freertos.c
     )
     target_compile_definitions(pf_sdcard PRIVATE
         PF_CONFIG_SDCARD_INTERRUPT_WAIT=$<BOOL:${PF_SDCARD_INTERRUPT_WAIT}>
     )
-    target_link_libraries(pf_sdcard PRIVATE FreeRTOS-Kernel-Static hardware_irq)
+    target_link_libraries(pf_sdcard PRIVATE pf_boot_config FreeRTOS-Kernel-Static hardware_irq)
 else()
     target_sources(pf_sdcard PRIVATE
         src/drivers/sdcard/sd_port_baremetal.c
@@ -289,7 +286,7 @@ add_executable(pico_forge
     src/main.c
     src/config/board.c
     ${PF_SDCARD_ASSIGNMENT_SOURCE}
-    src/app/runtime_stats.c
+    src/platform/runtime_stats.c
     src/integration/usb/dcd_guard.c
     src/app/usb/usb_descriptors.c
     src/app/usb/usb_hid.c
@@ -384,7 +381,7 @@ pico_add_linker_script_override_path(pico_forge "${pf_link_dir}" FILES pico_flas
 add_custom_command(TARGET pico_forge POST_BUILD
     COMMAND "${CMAKE_COMMAND}" -DPF_NM=${CMAKE_NM} -DPF_ELF=$<TARGET_FILE:pico_forge>
             "-DPF_FLASH_SIZE_BYTES=${pf_flash_size}" -DPF_SECTOR_SIZE=${PF_SETTINGS_SECTOR_SIZE}
-            -P "${CMAKE_CURRENT_LIST_DIR}/check_settings_sector.cmake"
+            -P "${CMAKE_CURRENT_LIST_DIR}/cmake/check_settings_sector.cmake"
     VERBATIM)
 
 pico_enable_stdio_usb(pico_forge 0)
@@ -392,7 +389,7 @@ pico_set_program_name(pico_forge "PicoForge")
 pico_set_program_version(pico_forge "${PF_FIRMWARE_VERSION}")
 pico_enable_stdio_uart(pico_forge 0)
 
-include("${CMAKE_CURRENT_LIST_DIR}/artifact_name.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/cmake/artifact_name.cmake")
 set_target_properties(pico_forge PROPERTIES OUTPUT_NAME "${PF_ARTIFACT_NAME}")
 target_compile_definitions(pico_forge PRIVATE PF_IMAGE_SYS_CLK_MHZ=${pf_image_clock})
 file(GENERATE OUTPUT "${CMAKE_CURRENT_BINARY_DIR}/pico_forge_elf.txt"

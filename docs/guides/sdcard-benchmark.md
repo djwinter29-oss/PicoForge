@@ -3,7 +3,7 @@
 [Documentation](../README.md) / [User guides](README.md)
 
 This guide owns the benchmark's safety rules, execution workflow, measurement boundaries, and result interpretation.
-For card-driver behavior, see the [SD-card driver design](../reference/sdcard/driver.md);
+For card-driver behavior, see the [SD-card driver design](../reference/sdcard/README.md);
 for wiring and transport constraints, see [SD-card physical links](../reference/sdcard/physical-links.md).
 
 The host UI/API calls this benchmark a self-test. It uses the already-mounted volume; Start does not mount it.
@@ -19,14 +19,13 @@ byte counts, average MiB/s, verification results, and cleanup errors.
 
 ## Running
 
-The benchmark is an optional module: the build wrapper includes it unless `--benchmark OFF` is given; direct CMake
-builds omit it by default. See [build configuration](../reference/build-configuration.md#optional-modules).
+The benchmark is an [optional firmware module](../reference/build-configuration.md#optional-modules).
 Without benchmark support, dashboards disable its controls; normal storage, filesystem commands and MSC remain available.
 
 1. Keep the card owned by Pico: safely eject and disable MSC if it is enabled.
 2. Wait for automatic mounting and fresh mounted-filesystem status. If mounting fails or was deliberately suppressed,
    inspect the storage error first; `storage mount` is a manual retry, not a routine prerequisite for each test.
-3. Open one dashboard and connect to its vendor HID interface.
+3. Connect one dashboard to the vendor HID interface and open the [benchmark controls](README.md#dashboard-controls).
 4. Choose an integer file size from 1 to 1024 MiB; the default is 32 MiB.
    The test streams through its fixed buffer, not a file-sized RAM allocation. Larger tests take longer and
    write more data; sufficient free space and (when enabled) contiguous preallocation are still required.
@@ -54,8 +53,8 @@ remaining test file. Do not assume cleanup after a reset.
 Only one storage operation can be outstanding. CLI storage commands, duplicate
 test starts, and MSC transitions are refused during the benchmark. Starting on
 an unmounted volume is refused, and Start is disabled until mounted-filesystem
-telemetry arrives. The test never mounts or unmounts the volume. Closing the dashboard or CDC does not cancel a HID-started
-test: use Cancel. Results persist until the next accepted test or a device reset.
+telemetry arrives. The test never mounts or unmounts the volume. Closing the benchmark dialog, dashboard or CDC does
+not cancel a HID-started test: use Cancel. Results persist until the next accepted test or a device reset.
 
 Use one active host monitor per board. On Linux, Python's libusb-backed HIDAPI can
 detach the kernel HID driver needed by HidSharp/.NET. Stop the conflicting monitor
@@ -104,14 +103,14 @@ excluded from write averages, so record preallocated and normal results
 separately. This mode changes allocation and wear behavior, may need contiguous
 free space, and is not a raw-driver benchmark. The driver has no phase profiling; use an external trace for
 per-phase timing, see
-[performance controls and status](../reference/sdcard/driver.md#performance-controls-and-status).
+[performance controls and status](../reference/sdcard/resources-and-performance.md#performance-controls-and-status).
 
 ## Implementation and Checks
 
-- [Self-test HTTP API](../development/host-tools.md#self-test-api) and
+- [Self-test HTTP API](../reference/host-api.md#self-test-api) and
   [HID reports](../reference/usb-hid.md#report-id-11-storage-benchmark-status)
-- [Driver write workflow](../reference/sdcard/driver.md#write-workflow) and
-  [resource budget](../reference/sdcard/driver.md#peripheral-and-memory-budget)
+- [Driver write workflow](../reference/sdcard/transfers.md#write-workflow) and
+  [resource budget](../reference/sdcard/resources-and-performance.md#peripheral-and-memory-budget)
 - [Benchmark build options and focused checks](../reference/build-configuration.md#validate-the-selected-variant)
 
 ## Measurement Records

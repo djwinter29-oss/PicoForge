@@ -59,7 +59,7 @@ jobs:
           --benchmark OFF --wireless OFF
 
       - name: Install project test dependencies
-        run: python3 -m pip install --requirement tests/requirements.txt
+        run: python3 tools/test_env/setup.py project --github-path
 
       - name: Run project tests
         run: |

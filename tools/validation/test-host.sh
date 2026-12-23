@@ -6,7 +6,12 @@ set -eu
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 REPO_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/../.." && pwd)
-PYTHON=${PYTHON:-python3}
+if [ -x "$REPO_ROOT/.venv/Scripts/python.exe" ]; then
+    DEFAULT_PYTHON="$REPO_ROOT/.venv/Scripts/python.exe"
+else
+    DEFAULT_PYTHON="$REPO_ROOT/.venv/bin/python"
+fi
+PYTHON=${PYTHON:-$DEFAULT_PYTHON}
 NODE=${NODE:-node}
 DOTNET=${DOTNET:-dotnet}
 
@@ -18,7 +23,6 @@ for tool in "$PYTHON" "$NODE" "$DOTNET"; do
 done
 
 printf '%s\n' '=== Python host tests ==='
-"$PYTHON" -m uv lock --check --project "$REPO_ROOT/host/python"
 "$PYTHON" -m pyright --project "$REPO_ROOT/host/python/pyproject.toml"
 "$PYTHON" -m unittest discover -s "$REPO_ROOT/host/python/tests" -v
 

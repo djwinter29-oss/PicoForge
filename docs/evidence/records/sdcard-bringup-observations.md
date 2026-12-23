@@ -30,7 +30,7 @@ qualify physical 37.5/41.67/50 MHz operation; no 50 MHz SPI hardware pass is cla
 
 These records describe the firmware, cards, clocks, and wiring tested at the time. They are not qualification of the
 current transport extraction or a throughput guarantee. See the
-[SD-card validation limits](../../reference/sdcard/driver.md#validation-and-limits) for current test scope.
+[SD-card validation limits](../../reference/sdcard/README.md#validation-and-limits) for current test scope.
 
 Pico 2 SDIO initialization was verified with the connected 16 GB card: UART reported `SD card initialized`, and HID
 reported `initialized=true`, 30,875,648 sectors (15,808,331,776 bytes), and a 12.5 MHz bus clock. The command PIO drove

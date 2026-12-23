@@ -2,11 +2,9 @@
 
 [Documentation](../README.md) / [User guides](README.md)
 
-This guide owns terminal usage, CLI commands, and CDC/storage behavior. For interface roles and the
-authoritative HID contract, see the [USB HID report reference](../reference/usb-hid.md).
-
-USB CDC ACM is the interactive command interface. UART remains the independent debug-log transport. File operations
-do not change MSC ownership; use explicit storage commands or the dashboard for handoff.
+Use the USB CDC port for interactive commands, not the debug UART. On a provisioned W board, you can also use
+the [Wi-Fi TCP terminal](#wi-fi-tcp-terminal). File commands do not transfer storage ownership; use
+[explicit storage commands](#storage-and-filesystem-commands) or the dashboard for handoff.
 
 On this page: [terminal](#terminal) / [commands](#commands) / [settings](#board-configuration) /
 [files](#storage-and-filesystem-commands) / [TCP](#wi-fi-tcp-terminal) / [fault recovery](#faulted-msc-recovery).

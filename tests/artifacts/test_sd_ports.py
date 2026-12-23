@@ -25,6 +25,9 @@ def check_build(directory):
     expected = str(DRIVER / "sd_port_baremetal.c")
     if ports != [expected]:
         raise AssertionError(f"Expected only bare-metal port in {directory}: {ports}")
+    for name in files:
+        if Path(name).is_relative_to(DRIVER) and Path(name).name.startswith("sd_board"):
+            raise AssertionError(f"Unexpected application board binding in {directory}: {name}")
     for item in commands:
         if "FreeRTOS" in item["command"] or "FreeRTOS" in item["file"]:
             raise AssertionError(f"Kernel dependency in {directory}: {item['file']}")

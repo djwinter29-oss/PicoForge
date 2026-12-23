@@ -55,12 +55,7 @@ OS in a secure context, such as HTTPS or localhost. The hosted site is static; i
 The chooser opens even for previously authorized devices so you can select the intended board. Cancel leaves the
 dashboard disconnected. Browser permission cannot override another application's HID access.
 
-On Linux, if HID access is denied, run the [HID permission setup script](../../tools/host/hid-permissions-setup.sh)
-from a source checkout, reconnect the board, then restart the dashboard:
-
-```sh
-tools/host/hid-permissions-setup.sh
-```
+If USB access is denied on Linux, check [HID permissions](../../docs/guides/README.md#linux-hid-permissions).
 
 For BLE-capable boards, first provision a Control key over USB. Then choose **Bluetooth**, enter the saved key,
 and scan for the board. See [wireless setup](../../docs/guides/wireless.md).
@@ -75,16 +70,8 @@ and scan for the board. See [wireless setup](../../docs/guides/wireless.md).
 
 ## Dashboard layout
 
-The layout follows the other PicoForge dashboards, but its implementation is independent.
-
-| Section | What it shows or controls |
-|---|---|
-| Device information | Product, board/MCU, serial, system clock, reserved/total firmware RAM, and firmware version |
-| Board configuration | Next-boot clock, SD-card profile, radio switches, TCP CLI switch, and reset cause |
-| Pin configuration | Collapsible Monitor UART and Storage GPIO tables |
-| Live diagnostics | Uptime, Core 0/Core 1 service load, temperature, CLI port, and wireless status |
-| Storage | Actual bus clock/timing, card state, and USB ownership |
-| Storage benchmark | Optional write/verify progress and results |
+See [dashboard controls](../../docs/guides/README.md#dashboard-controls) for configuration, diagnostics and
+benchmark navigation. Closing the configuration dialog retains edits in the current session.
 
 Firmware RAM is boot-stable build accounting, not live heap or stack usage. The stored SD-card profile is a
 request; Storage shows the effective timing actually selected.
@@ -121,51 +108,29 @@ Controls depend on board capabilities, connection type, fresh reports, and stora
 
 ### Wireless provisioning
 
-Pico W and Pico 2 W support optional Wi-Fi/BLE provisioning:
-
-1. Over USB, choose **Configure…** for the radio.
-2. For Wi-Fi, select or enter a network and successfully test it.
-3. For Bluetooth, generate a Control key and save a copy before committing it.
-4. Use **Save&Reboot** to persist the changes.
-
-Save a successfully tested Wi-Fi pair before its staging lifetime expires, normally within ten minutes.
-Saving the tested pair does not restage it. A failed replacement test invalidates the previous tested pair and
+Follow [wireless setup](../../docs/guides/wireless.md) over USB. Saving the tested Wi-Fi pair does not restage it.
+A failed replacement test invalidates the previous tested pair and
 blocks Save until another test succeeds or cancellation clears the temporary credentials.
 
 If cancellation fails, the dialog stays open and Save remains blocked until a retry or verified reconnect result
 confirms clearing. A failed replacement-key save wipes submitted key text; regenerate it or disable Bluetooth to
 abandon the replacement. Disabling a configured radio erases its saved credentials on a successful save.
 
-The form displays its Save-block reason and uses the same reason for eligibility, request rejection, and the Save
-button title. Full provisioning behavior is documented in the [wireless guide](../../docs/guides/wireless.md).
+The form and Save button title explain why saving is blocked.
 
 ### Saving and rebooting
 
-**Save&Reboot** requires confirmation and verifies the settings command's completion before reporting success.
-Firmware persists the settings and schedules a reboot; configuration is reread after reconnection.
-**Reboot Board** is a separate, capability-gated action.
-
-Cancel or Escape sends no command. Safety gates are checked again at confirmation, not just when opening a dialog.
-Local settings editing remains available while USB storage is shared, but forced saving requires an additional
-host-cache data-loss confirmation. Sync/detach must succeed before flash programming. Credential changes cannot
-use that forced-save path. See the [forced-save policy](../../docs/reference/settings.md#forced-save-and-reboot).
+Direct verifies completion before reporting success and rereads settings after reconnection.
+Cancel or Escape in the confirmation sends no command. A [forced save](../../docs/reference/settings.md#forced-save-and-reboot)
+can lose cached host writes and cannot include credential changes.
 If wireless changes block Save while storage is shared, the button title and visible settings note explain the
 required sequence: stop host file activity, safely eject, then confirm **Return to Pico** before saving.
 
 ### Storage and benchmarks
 
-- **Enable USB drive** confirms exclusive host access before handing over storage.
-- **Return to Pico** is an explicitly confirmed force return, **not** an OS eject.
-- USB ownership transitions keep CDC, HID, and MSC interfaces connected. Pico-owned storage reports no medium to MSC.
-- Healthy firmware-owned storage mounts at startup and automatically remounts after normal safe USB return.
-- The benchmark requires fresh status and an already-mounted filesystem. Start authorizes temporary `/PFTEST.BIN`
-  writes, not mounting; an existing file is rejected rather than replaced.
-- Free-space scanning may delay benchmark acceptance. Wait for its result instead of clicking Start again.
-- Shared storage and active/pending benchmarks restrict conflicting actions.
-
-The dashboard does not automatically format or repair a card. Reconnection alone does not prove a successful
-remount. See the [storage lifecycle](../../docs/reference/architecture.md#storage-ownership-lifecycle) and
-[force-return risks](../../docs/reference/usb-hid.md#msc-force-return-safety).
+Follow the [storage handoff procedure](../../docs/guides/storage.md). **Return to Pico** is not an OS eject;
+reconnection alone does not prove a successful remount. The [benchmark](../../docs/guides/sdcard-benchmark.md)
+writes to the card. Back up first and do not repeat Start while a request is pending.
 
 ## Page lifecycle
 

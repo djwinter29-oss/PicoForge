@@ -1,14 +1,14 @@
-# SD-Card Driver and Physical Links
+# SD-Card Physical Links
 
-[Documentation](../../README.md) / [Reference](../README.md)
+[Documentation](../../README.md) / [Reference](../README.md) / [SD-card driver](README.md)
 
 The SD-card driver and its physical link engines for RP2040 and RP2350 live in
 [`firmware/src/drivers/sdcard/`](../../../firmware/src/drivers/sdcard). The complete source map and protocol module
-ownership are in the [SD-card driver architecture](driver.md#architecture). This document is the reference for
+ownership are in the [SD-card driver architecture](README.md#architecture). This document is the reference for
 physical transport ownership, lifecycle, and shared-pin constraints. Card policy and filesystem integration are
 documented elsewhere:
 
-- [SD-card design](driver.md): initialization, commands, registers, CRC validation,
+- [SD-card transfers](transfers.md): initialization, commands, registers, CRC validation,
   addressing, and sector/stream policy.
 - [Storage lifecycle](../architecture.md#storage-ownership-lifecycle): mounting and ownership policy.
 - [Hardware setup](../../guides/hardware.md): wiring, electrical requirements, and breakout.
@@ -167,7 +167,7 @@ transfer-clock target in `clock_hz`. Pin allocation, controller selection, and D
 integration, not the SD protocol configuration. Backend integration supplies `pins.clock_gpio`, `pins.cs_gpio`, or
 all four `pins.data_gpio` entries as appropriate.
 Physical backend descriptor factories are `pf_spi_bus` and `pf_sdio_pio_bus`.
-See the [SD architecture](driver.md#architecture) for the protocol configuration contract.
+See the [SD architecture](README.md#architecture) for the protocol configuration contract.
 
 Before switching SD transports, the caller must sync/unmount as appropriate, finish the card protocol, deinitialize
 the bus, and satisfy the card's power requirements. Bus abort/deinit never claims to finish an interrupted write or

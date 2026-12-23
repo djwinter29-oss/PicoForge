@@ -28,12 +28,11 @@ if [ ! -x "$VENV_DIR/bin/python" ]; then
 fi
 
 PYTHON_EXE="$VENV_DIR/bin/python"
-if ! "$PYTHON_EXE" -c 'import flask, hid' >/dev/null 2>&1; then
-    if command -v uv >/dev/null 2>&1; then
-        uv pip install --python "$PYTHON_EXE" --editable "$REPO_ROOT/host/python"
-    else
-        "$PYTHON_EXE" -m pip install --disable-pip-version-check --no-input --editable "$REPO_ROOT/host/python"
-    fi
+if command -v uv >/dev/null 2>&1; then
+    uv pip install --upgrade --python "$PYTHON_EXE" --editable "$REPO_ROOT/host/python"
+else
+    "$PYTHON_EXE" -m pip install --upgrade --upgrade-strategy eager --disable-pip-version-check --no-input \
+        --editable "$REPO_ROOT/host/python"
 fi
 
 APP_COMMAND="${1:-web}"

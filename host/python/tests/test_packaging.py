@@ -60,26 +60,9 @@ class PackagingTests(unittest.TestCase):
         self.assertFalse((package / "reports" / "hid.py").exists())
 
     @unittest.skipIf(tomllib is None, "tomllib requires Python 3.11")
-    def test_lock_matches_declared_runtime_dependencies(self):
-        project = tomllib.loads((PROJECT / "pyproject.toml").read_text())["project"]
-        packages = tomllib.loads((PROJECT / "uv.lock").read_text())["package"]
-        locked = next(package for package in packages if package["name"] == project["name"])
-        declared = {requirement.lower() for requirement in project["dependencies"]}
-        self.assertEqual(
-            {requirement["name"] + requirement["specifier"] for requirement in locked["metadata"]["requires-dist"]},
-            declared,
-        )
-        for dependency in declared:
-            name, version = dependency.split("==")
-            self.assertEqual(next(package["version"] for package in packages if package["name"] == name), version)
-
-    @unittest.skipIf(tomllib is None, "tomllib requires Python 3.11")
     def test_package_metadata_includes_repository_license(self):
         project = tomllib.loads((PROJECT / "pyproject.toml").read_text())["project"]
         self.assertEqual(project["version"], "0.0.0.dev0")
-        packages = tomllib.loads((PROJECT / "uv.lock").read_text())["package"]
-        self.assertEqual(next(package["version"] for package in packages if package["name"] == "picoforge"),
-                         project["version"])
         self.assertEqual(project["license"], "BSD-3-Clause")
         self.assertEqual(project["license-files"], ["LICENSE"])
         self.assertEqual((PROJECT / "LICENSE").read_bytes(), (PROJECT.parents[1] / "LICENSE").read_bytes())

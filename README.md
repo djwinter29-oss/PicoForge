@@ -29,9 +29,6 @@ Basic board management needs no SD card. Storage requires a compatible external 
 It can provide a local destination for downstream applications, but PicoForge does not include a capture engine
 or guarantee recording rates; sustained recording needs buffering and end-to-end hardware validation.
 
-The hosted Direct dashboard runs in desktop Chrome or Edge and connects to a USB-connected PicoForge board; no host
-installation is needed.
-
 ![Direct dashboard showing board identity, wireless status, and storage details](docs/assets/dashboard-direct-demo.png)
 
 **Simulated preview:** The dashboard uses mocked HID reports; no board, SD card, Wi-Fi, or Bluetooth device was
@@ -58,7 +55,7 @@ PicoForge's documented firmware reuse path is a forked source checkout; it is no
 drop-in product API. [Fork this repository](https://github.com/djwinter29-oss/PicoForge/fork) for downstream product
 features, and pin the PicoForge revision and dependencies you have tested.
 
-Start with the [firmware workflow](docs/development/firmware-testing.md) and
+Start with the [firmware workflow](docs/development/firmware.md) and
 [build configuration](docs/reference/build-configuration.md) to choose board, transport, and optional modules.
 Add product behavior in the application layer, keep board assignments in
 [`firmware/src/config/board.c`](firmware/src/config/board.c), and follow the
@@ -85,14 +82,6 @@ Bluetooth also runs only with a saved control key, and that key does not encrypt
 ## Documentation
 
 Open the [documentation home](docs/README.md) for task-based navigation.
-
-| Reader | Start here |
-| --- | --- |
-| First-time user | [Getting Started](docs/getting-started.md) |
-| Board or dashboard user | [User guides](docs/guides/README.md) |
-| Contributor or downstream developer | [Development](docs/development/README.md) |
-| Protocol or driver implementer | [Technical reference](docs/reference/README.md) |
-| Evaluator or maintainer | [Known limits and evidence](docs/evidence/README.md) |
 
 See also [Contributing](CONTRIBUTING.md) and [security reporting](SECURITY.md).
 

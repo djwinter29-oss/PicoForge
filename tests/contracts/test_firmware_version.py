@@ -25,7 +25,7 @@ pytestmark = pytest.mark.contracts
 ])
 def test_version_components_and_usb_bcd(version, expected, warning):
     result = subprocess.run(
-        ["cmake", f"-DPF_FIRMWARE_VERSION={version}", "-P", str(ROOT / "firmware/version.cmake")],
+        ["cmake", f"-DPF_FIRMWARE_VERSION={version}", "-P", str(ROOT / "firmware/cmake/version.cmake")],
         capture_output=True, text=True, check=False,
     )
     assert result.returncode == 0, result.stderr
@@ -41,7 +41,7 @@ def test_version_components_and_usb_bcd(version, expected, warning):
 ])
 def test_invalid_firmware_version_is_rejected(version):
     result = subprocess.run(
-        ["cmake", f"-DPF_FIRMWARE_VERSION={version}", "-P", str(ROOT / "firmware/version.cmake")],
+        ["cmake", f"-DPF_FIRMWARE_VERSION={version}", "-P", str(ROOT / "firmware/cmake/version.cmake")],
         capture_output=True, text=True, check=False,
     )
     assert result.returncode != 0

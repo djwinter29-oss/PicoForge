@@ -3,7 +3,7 @@
 [Documentation](../../README.md) / [Evidence](../README.md) / [Records](README.md)
 
 Date: not recorded. Migrated unchanged from the former "Previously Recorded Qualification" section of
-[SD-card driver design](../../reference/sdcard/driver.md); the observations pre-date the 2026-10-13 records.
+[SD-card driver design](../../reference/sdcard/README.md); the observations pre-date the 2026-10-13 records.
 
 **Scope:** historical, configuration-specific observations. Earlier clocking, recovery, and qualification algorithms
 may differ from the current implementation, and these records do not qualify every compatible card or the current

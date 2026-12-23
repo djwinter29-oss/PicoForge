@@ -4,7 +4,7 @@
   Discover and query its tools before falling back to other search methods. If CodeGraph is unavailable or returns
   no useful results, state that briefly and continue with available code intelligence or targeted file searches.
 - Keep changes small, focused, and consistent with the existing project structure.
-- Do not repeat the README; use it as the project overview and documentation index.
+- Keep the project overview in the root README and task navigation in [Documentation](../docs/README.md).
 - Target RP2040 and RP2350 through Pico SDK-supported interfaces. Avoid assuming a specific board when the SDK or board-support layer can provide the information.
 - Keep board-specific assignments in `firmware/src/config/board.c`; keep reusable drivers independent of application-specific board details.
 - Keep platform services (including storage) and drivers in their respective directories. Prefer explicit interfaces and avoid unnecessary cross-layer dependencies.
@@ -19,6 +19,8 @@
 
 ## Testing
 
+- Use the repository-root `.venv` for Python-based tests and test tools; follow
+  `docs/development/README.md#python-test-environment`. Isolated package-installation checks may use a separate venv.
 - Check behavior and meaningful configuration or architecture invariants, not exact dependency versions, prose, or the
   source spelling of assertions already executed by runtime tests.
 - Parse structured configuration when order and formatting are irrelevant.
@@ -27,7 +29,8 @@
 
 ## Documentation
 
-- Keep each design decision, development procedure, and test plan in one authoritative document; link to it rather than duplicating details.
+- Follow [documentation ownership](../docs/development/documentation.md). Update the owning page and link to it
+  rather than repeating procedures, contracts or test plans.
 - Keep documentation factual and consistent with the implementation. Clearly distinguish implemented features from planned structure.
 
 ## Engineering Style

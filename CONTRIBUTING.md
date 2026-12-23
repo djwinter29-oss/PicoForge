@@ -26,10 +26,10 @@ Use the workflow for the code you changed; each owns its prerequisites and comma
 
 | Change | Validation |
 | --- | --- |
-| Firmware | [Firmware development and testing](docs/development/firmware-testing.md) |
+| Firmware | [Firmware development and testing](docs/development/firmware.md) |
 | Python/.NET or shared dashboard | [Host tools development](docs/development/host-tools.md#run-host-tests) |
 | Direct dashboard or bridge | [Direct development](docs/development/direct-dashboard.md) |
-| Documentation | [Documentation checks](docs/development/README.md#documentation-changes) |
+| Documentation | [Ownership and review checklist](docs/development/documentation.md) |
 | Cross-project contracts or validation tools | [Test ownership and inputs](tests/README.md) |
 
 Add focused tests for non-trivial hardware-independent behavior. Physical SD-card, USB enumeration, GPIO, timing, and temperature behavior require an identified board and must not be claimed from host tests or cross-builds alone.

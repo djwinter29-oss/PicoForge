@@ -6,6 +6,13 @@ set -eu
 
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 REPO_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/../.." && pwd)
+if [ -x "$REPO_ROOT/.venv/Scripts/python.exe" ]; then
+    DEFAULT_PYTHON="$REPO_ROOT/.venv/Scripts/python.exe"
+else
+    DEFAULT_PYTHON="$REPO_ROOT/.venv/bin/python"
+fi
+PYTHON=${PYTHON:-$DEFAULT_PYTHON}
+export PYTHON
 FIRMWARE_BUILD_SCRIPT="$REPO_ROOT/tools/firmware/build.sh"
 CEEDLING_SCRIPT="$REPO_ROOT/tools/validation/setup-ceedling-testing.sh"
 PICO_SDK_PATH_VALUE="${PICO_SDK_PATH:-$REPO_ROOT/firmware/third_party/pico-sdk}"
@@ -100,7 +107,7 @@ fi
 
 if [ "$SKIP_TESTS" -eq 0 ]; then
     echo "=== Project contracts and validation-tool tests ==="
-    python3 -m pytest tests -m contracts
+    "$PYTHON" -m pytest tests -m contracts
     echo "=== Ceedling project and unit tests ==="
     "$CEEDLING_SCRIPT" check
     if find firmware/tests -type f -name 'test_*.c' -print -quit | grep -q .; then
@@ -128,7 +135,7 @@ if [ "$SKIP_FIRMWARE" -eq 0 ]; then
             set -- "$@" --generator "$GENERATOR"
         fi
         "$FIRMWARE_BUILD_SCRIPT" "$@"
-        python3 -m pytest tests/artifacts/test_msc_elf.py \
+        "$PYTHON" -m pytest tests/artifacts/test_msc_elf.py \
             --elf "$(cat "build/validation-$board_name-$transport_name/pico_forge_elf.txt")"
     }
 
@@ -146,5 +153,5 @@ fi
 
 if [ "$SKIP_TESTS" -eq 0 ]; then
     echo "=== Assembled SDIO PIO timing ==="
-    python3 -m pytest tests -m pio
+    "$PYTHON" -m pytest tests -m pio
 fi

@@ -21,6 +21,7 @@ test("storage does not infer absence from an unavailable sample or mount from ca
   state.memory.presence_known = false;
   renderStatus(state);
   assert.equal(el('[aria-labelledby="self-test-title"]').hidden, true);
+  assert.equal(el("#benchmark-open").disabled, true);
 }));
 
 test("Direct dashboard retains storage visibility through stale reports without showing cached readings", () =>

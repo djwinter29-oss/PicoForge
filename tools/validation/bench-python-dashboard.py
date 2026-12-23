@@ -5,7 +5,7 @@
 """Measure Python dashboard hot paths; optional board mode is read-only.
 
 Run with the dashboard environment, for example:
-    host/python/.venv/bin/python tools/validation/bench-python-dashboard.py [--board [--serial SERIAL]]
+    .venv/bin/python tools/validation/bench-python-dashboard.py [--board [--serial SERIAL]]
 """
 
 import argparse

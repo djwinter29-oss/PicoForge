@@ -8,14 +8,14 @@ CEEDLING_VERSION="1.1.10"
 SCRIPT_DIR=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
 REPO_ROOT=$(CDPATH= cd -- "$SCRIPT_DIR/../.." && pwd)
 PROJECT_FILE="$REPO_ROOT/project.yml"
-COVERAGE_VENV="$REPO_ROOT/build/coverage-tools"
+COVERAGE_VENV="$REPO_ROOT/.venv"
 
 if [ "${1:-}" = "--help" ] || [ "${1:-}" = "-h" ]; then
     cat <<'EOF'
 Usage: tools/validation/setup-ceedling-testing.sh [Ceedling task and options]
 
-Installs pinned Ceedling and gcovr, then runs Ceedling from the repository root.
-Requires Ruby 3+, GCC/gcov, and Python 3.10+ with venv support or uv.
+Installs pinned Ceedling and the latest gcovr, then runs Ceedling from the repository root.
+Requires Ruby 3+, GCC/gcov, and Python 3.10+ with venv support.
 With no arguments, shows Ceedling help. For example:
 tools/validation/setup-ceedling-testing.sh test:all
 EOF
@@ -59,7 +59,11 @@ if [ ! -x "$CEEDLING_BIN" ]; then
 fi
 
 "$REPO_ROOT/tools/validation/setup-coverage-env.sh" --venv-dir "$COVERAGE_VENV"
-export PATH="$COVERAGE_VENV/bin:$PATH"
+if [ -x "$COVERAGE_VENV/Scripts/python.exe" ]; then
+    export PATH="$COVERAGE_VENV/Scripts:$PATH"
+else
+    export PATH="$COVERAGE_VENV/bin:$PATH"
+fi
 cd "$REPO_ROOT"
 if [ "$#" -eq 0 ]; then
     set -- help
