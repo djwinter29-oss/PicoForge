@@ -112,6 +112,7 @@ export function renderStatus(snapshot, operations = operationState(snapshot, {
   const storageShared = Boolean(operations.mscPending || snapshot.msc?.enabled || snapshot.msc?.transition_pending);
   element('[aria-labelledby="memory-title"]').hidden = cardAbsent;
   element('[aria-labelledby="self-test-title"]').hidden = cardAbsent || storageShared;
+  button("#benchmark-open").disabled = cardAbsent || storageShared;
   element("#temperature").textContent = runtime?.temperature_valid && runtime.temperature_centidegrees !== undefined
     ? `${(runtime.temperature_centidegrees / 100).toFixed(2)} °C` : "--";
   const ledControl = button("#led-control");
@@ -153,6 +154,8 @@ export function renderStatus(snapshot, operations = operationState(snapshot, {
   statusLine.dataset.error = String(Boolean(snapshot.error || snapshot.diagnostic_error));
   statusLine.dataset.active = String(Boolean(connected && runtime));
   element("#status-message").textContent = [message, snapshot.diagnostic_error].filter(Boolean).join(" ");
+  for (const id of ["settings-dialog-error", "benchmark-dialog-error"])
+    element(`#${id}`).textContent = snapshot.error ?? "";
   const commandResync = button("#command-resync");
   if (commandResync) {
     const recovery = operations.recovery;
@@ -208,6 +211,7 @@ function renderSettings(snapshot, operations) {
           : msc.transition_pending ? "Wait for the USB storage transition before saving settings."
             : operations.storageBlockReason ?? operations.wirelessBlockReason ?? "");
   element("#settings-note").hidden = !element("#settings-note").textContent;
+  element("#settings-dialog-note").textContent = element("#settings-note").textContent;
   element("#status-message").hidden = !snapshot.error && !snapshot.diagnostic_error
     && !element("#settings-note").hidden;
 }
@@ -405,6 +409,7 @@ export function renderSelfTest(snapshot, operations = operationState(snapshot, {
   const errors = ["", "Storage busy", "USB host owns the card", "Invalid test size", "Card unavailable", "Insufficient free space", "PFTEST.BIN already exists", "Filesystem I/O failed", "Readback verification failed", "Cleanup failed", "Filesystem not mounted"];
   set("#self-test-state", status ? `${labels[status.state ?? ""] ?? "Unknown"} · ${Math.floor(status.progress_percent ?? 0)}%`
     : "Unavailable");
+  set("#benchmark-summary", `Benchmark: ${element("#self-test-state").textContent}`);
   (/** @type {HTMLProgressElement} */ (element("#self-test-progress"))).value = status?.progress_percent ?? 0;
   element("#self-test-meter").dataset.result = status?.state === "passed" || status?.state === "failed"
     ? status.state : "";

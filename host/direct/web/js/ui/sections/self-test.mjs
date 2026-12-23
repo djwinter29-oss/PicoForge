@@ -48,6 +48,7 @@ export function deriveSelfTestViewModel(state, sizeMiB) {
 export function renderSelfTest(state) {
   const model = deriveSelfTestViewModel(state, queryElement("input#self-test-size").valueAsNumber);
   setText(model.text);
+  queryElement("#benchmark-summary").textContent = `Benchmark: ${model.text["self-test-state"]}`;
   queryElement("progress#self-test-progress").value = model.progress;
   queryElement("#self-test-meter").dataset.result = model.result;
   const disclosure = queryElement("details#self-test-disclosure");

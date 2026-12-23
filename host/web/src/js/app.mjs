@@ -21,6 +21,8 @@ const boardSelect = /** @type {HTMLSelectElement} */ (document.querySelector("#b
 const rescanBoardsButton = /** @type {HTMLButtonElement} */ (document.querySelector("#rescan-boards"));
 const settingsSave = /** @type {HTMLButtonElement} */ (document.querySelector("#settings-save"));
 const configurationDialog = /** @type {HTMLDialogElement} */ (document.querySelector("#configuration-dialog"));
+const settingsDialog = /** @type {HTMLDialogElement} */ (document.querySelector("#settings-dialog"));
+const benchmarkDialog = /** @type {HTMLDialogElement} */ (document.querySelector("#benchmark-dialog"));
 const rebootDialog = /** @type {HTMLDialogElement} */ (document.querySelector("#reboot-dialog"));
 const returnDialog = /** @type {HTMLDialogElement} */ (document.querySelector("#return-dialog"));
 const shareDialog = /** @type {HTMLDialogElement} */ (document.querySelector("#share-dialog"));
@@ -439,6 +441,8 @@ function selectBoard(boardId) {
   const nextBoard = boardId || null;
   if (nextBoard === selectedBoard) return;
   configurationDialog.close();
+  settingsDialog.close();
+  benchmarkDialog.close();
   rebootDialog.close();
   returnDialog.close();
   shareDialog.close();
@@ -792,6 +796,13 @@ async function selfTest(action) {
 element("self-test-start").addEventListener("click", () => selfTest("start"));
 element("self-test-cancel").addEventListener("click", () => selfTest("cancel"));
 element("self-test-size").addEventListener("input", () => renderStatus(currentSnapshot ?? {}));
+element("settings-open").addEventListener("click", () => settingsDialog.showModal());
+element("settings-close").addEventListener("click", () => settingsDialog.close());
+element("benchmark-open").addEventListener("click", () => {
+  (/** @type {HTMLDetailsElement} */ (element("self-test-disclosure"))).open = true;
+  benchmarkDialog.showModal();
+});
+element("benchmark-close").addEventListener("click", () => benchmarkDialog.close());
 boardSelect.addEventListener("change", () => selectBoard(boardSelect.value));
 rescanBoardsButton.addEventListener("click", rescanBoards);
 /** @type {Array<[HTMLSelectElement, "system_clock_mhz" | "sdcard_profile"]>} */

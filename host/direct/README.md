@@ -76,13 +76,15 @@ and scan for the board. See [wireless setup](../../docs/guides/wireless.md).
 ## Dashboard layout
 
 The layout follows the other PicoForge dashboards, but its implementation is independent.
+Select **Device information** for board configuration, or **Storage** for the benchmark. Closing either dialog does
+not send a command or discard its draft.
 
 | Section | What it shows or controls |
 |---|---|
 | Device information | Product, board/MCU, serial, system clock, reserved/total firmware RAM, and firmware version |
-| Board configuration | Next-boot clock, SD-card profile, radio switches, TCP CLI switch, and reset cause |
+| Board configuration | Next-boot clock, SD-card profile, radio switches, and TCP CLI switch |
 | Pin configuration | Collapsible Monitor UART and Storage GPIO tables |
-| Live diagnostics | Uptime, Core 0/Core 1 service load, temperature, CLI port, and wireless status |
+| Live diagnostics | Uptime, reset cause, Core 0/Core 1 service load, temperature, CLI port, and wireless status |
 | Storage | Actual bus clock/timing, card state, and USB ownership |
 | Storage benchmark | Optional write/verify progress and results |
 

@@ -87,6 +87,7 @@ def check_native_drafts(page: Page, origin: str, host_name: str) -> None:
         for enabled in (True, False):
             page.goto(origin)
             page.wait_for_function("!document.querySelector('#settings-ble').disabled")
+            page.locator("#settings-open").click()
             page.locator(f"#settings-{radio}").focus()
             page.evaluate("""({radio, bit, enabled}) => {
                 const state = window.sharedBrowserState;
@@ -143,6 +144,7 @@ def check_native_transitions(page: Page, origin: str, host_name: str) -> None:
     """Verify confirmation identity, dependent cleanup and local conflict recovery with native events."""
     page.goto(origin)
     page.wait_for_function("!document.querySelector('#settings-clock').disabled")
+    page.locator("#settings-open").click()
     page.select_option("#settings-clock", "250")
     page.locator("#settings-save").click()
     assert "SD Card: Standard" in page.locator("#configuration-dialog-profile").inner_text()
@@ -165,6 +167,7 @@ def check_native_transitions(page: Page, origin: str, host_name: str) -> None:
     for conflicting in (False, True):
         page.goto(origin)
         page.wait_for_function("!document.querySelector('#wifi-configure').disabled")
+        page.locator("#settings-open").click()
         page.select_option("#settings-clock", "250")
         page.select_option("#settings-storage", "1")
         page.locator("#wifi-configure").click()
@@ -216,6 +219,51 @@ def check_native_transitions(page: Page, origin: str, host_name: str) -> None:
               " preserves unrelated drafts")
 
 
+def check_dashboard_navigation(page: Page, origin: str, host_name: str) -> None:
+    """Open both dialogs by keyboard, preserve drafts and return focus at a narrow viewport."""
+    page.set_viewport_size({"width": 320, "height": 800})
+    page.goto(origin)
+    page.wait_for_function("!document.querySelector('#settings-clock').disabled")
+    opener = page.locator("#settings-open")
+    opener.focus()
+    opener.press("Enter")
+    expect(page.locator("#settings-dialog")).to_be_visible()
+    page.locator("#settings-clock").select_option("250")
+    page.keyboard.press("Escape")
+    expect(page.locator("#settings-dialog")).to_be_hidden()
+    assert opener.evaluate("(element) => element === document.activeElement")
+    opener.click()
+    expect(page.locator("#settings-clock")).to_have_value("250")
+    assert page.evaluate("document.querySelector('#settings-dialog').scrollWidth <= "
+                         "document.querySelector('#settings-dialog').clientWidth")
+    page.set_viewport_size({"width": 440, "height": 800})
+    assert page.evaluate("document.querySelector('#settings-dialog').scrollWidth <= "
+                         "document.querySelector('#settings-dialog').clientWidth")
+    page.set_viewport_size({"width": 320, "height": 800})
+    page.locator("#settings-close").click()
+    benchmark = page.locator("#benchmark-open")
+    benchmark.focus()
+    benchmark.press("Enter")
+    expect(page.locator("#benchmark-dialog")).to_be_visible()
+    assert page.locator("#self-test-disclosure").evaluate("(element) => element.open")
+    assert page.evaluate("document.querySelector('#benchmark-dialog').scrollWidth <= "
+                         "document.querySelector('#benchmark-dialog').clientWidth")
+    page.keyboard.press("Escape")
+    expect(page.locator("#benchmark-dialog")).to_be_hidden()
+    assert benchmark.evaluate("(element) => element === document.activeElement")
+    benchmark.click()
+    page.evaluate("""() => {
+        window.sharedBrowserState.connected.memory.msc.enabled = true;
+        document.dispatchEvent(new Event('visibilitychange'));
+    }""")
+    expect(page.locator("#self-test-meter")).to_be_hidden()
+    expect(benchmark).to_be_disabled()
+    expect(page.locator("#benchmark-dialog")).to_be_visible()
+    page.locator("#benchmark-close").click()
+    expect(page.locator("#benchmark-dialog")).to_be_hidden()
+    print(f"{host_name}: PASS dashboard dialog navigation, focus, draft retention and narrow layout")
+
+
 def check_accessibility_smoke(page: Page, origin: str, host_name: str) -> None:
     """Traverse native focus order, check visible focus, and exercise confirmation and clipboard refusal."""
     page.add_init_script("""
@@ -249,6 +297,8 @@ def check_accessibility_smoke(page: Page, origin: str, host_name: str) -> None:
                 return
         raise AssertionError(f"Keyboard traversal did not reach {selector}")
 
+    tab_to("#settings-open")
+    page.keyboard.press("Enter")
     tab_to("#settings-clock")
     page.keyboard.press("ArrowDown")
     tab_to("#settings-save", reverse=True)
@@ -299,6 +349,7 @@ def check_partial_diagnostics(page: Page, origin: str, host_name: str) -> None:
     """Prove optional diagnostic failures do not invent observed states or discard the settings draft."""
     page.goto(origin)
     expect(page.locator("#settings-clock")).to_be_enabled()
+    page.locator("#settings-open").click()
     page.locator("#settings-clock").select_option("250")
     page.evaluate("""() => {
         const state = window.sharedBrowserState.connected;
@@ -376,6 +427,7 @@ def main() -> None:
                         assert len(reports) == 17 and not any(report["error"] for report in reports) and not errors, errors
                         check_native_drafts(page, origin, label)
                         check_native_transitions(page, origin, label)
+                        check_dashboard_navigation(page, origin, label)
                         check_accessibility_smoke(page, origin, label)
                         check_partial_diagnostics(page, origin, label)
                         page.set_viewport_size({"width": 1000, "height": 800})

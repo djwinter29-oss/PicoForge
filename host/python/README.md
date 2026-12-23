@@ -83,15 +83,16 @@ tools/host/hid-permissions-setup.sh
 ## Dashboard Operations
 
 - **Monitor:** live board identity, runtime, memory, pins, SD-card details, and board LED control.
-- **Boot configuration:** save clock, storage-speed, and supported radio settings with **Save&Reboot**.
+- **Boot configuration:** select **Device information** to save clock, storage-speed, and supported radio settings
+  with **Save&Reboot**.
   **Reboot Board** uses the already saved settings. See [settings and save safety](../../docs/reference/settings.md).
 - **SD storage:** **Enable USB drive** hands the card to the computer; firmware file operations and self-tests are
   unavailable while USB owns it. Safely eject before returning it. **Return to Pico** requires data-loss confirmation;
   successful remount does not prove filesystem integrity. See
   [storage setup and use](../../docs/guides/storage.md) and
   [force-return risks](../../docs/reference/usb-hid.md#msc-force-return-safety).
-- **SD benchmark:** start/cancel the firmware self-test and view verified bytes and throughput. It writes a temporary
-  file: back up card data and follow the [benchmark procedure](../../docs/guides/sdcard-benchmark.md).
+- **SD benchmark:** select **Storage** to start/cancel the firmware self-test and view verified bytes and throughput.
+  It writes a temporary file: back up card data and follow the [benchmark procedure](../../docs/guides/sdcard-benchmark.md).
 - **W-board wireless:** provision Wi-Fi and a Control key over USB. Bluetooth connections use the independent
   Direct dashboard. See [wireless setup and security limits](../../docs/guides/wireless.md).
 - **Wi-Fi console:** a connected SSID/IP link opens the local TCP console when supported by firmware. Each dashboard

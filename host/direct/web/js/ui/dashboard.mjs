@@ -51,6 +51,8 @@ export function mountDashboard({ session, selectTransport, timers, environment }
   const selectedRadios = () => client.state.hardware?.capabilities & CAP.WIRELESS
     ? Number(settingsRadios[0].value) | Number(settingsRadios[1].value) << 1 : 0;
   const configurationDialog = queryElement("dialog#configuration-dialog");
+  const settingsDialog = queryElement("dialog#settings-dialog");
+  const benchmarkDialog = queryElement("dialog#benchmark-dialog");
   const rebootDialog = queryElement("dialog#reboot-dialog");
   const returnDialog = queryElement("dialog#return-dialog");
   const shareDialog = queryElement("dialog#share-dialog");
@@ -98,7 +100,8 @@ export function mountDashboard({ session, selectTransport, timers, environment }
     if (wasConnected && !board.connected) {
       wirelessForm.reset();
       ui.dispatch({ type: "replace", state: { ...UI_INITIAL, action_error: ui.getState().action_error } });
-      for (const dialog of [configurationDialog, rebootDialog, returnDialog, shareDialog]) dialog.close();
+      for (const dialog of [configurationDialog, settingsDialog, benchmarkDialog, rebootDialog, returnDialog, shareDialog])
+        dialog.close();
     }
     wasConnected = board.connected;
     render(board, ui.getState());
@@ -112,6 +115,7 @@ export function mountDashboard({ session, selectTransport, timers, environment }
     const state = { ...board, error: describe(board.error) ?? view.action_error,
       recovery_message: describe(board.recovery_message), wireless_error: describe(board.wireless_error),
       wireless_poll_error: describe(board.wireless_poll_error) };
+    for (const id of ["settings-dialog-error", "benchmark-dialog-error"]) element(id).textContent = state.error ?? "";
     const viewModel = deriveDashboardViewModel(state, view.wireless_form_busy);
     const settingsReady = canRun(board, "settings", viewModel.eligibility).allowed;
     const wirelessReady = canRun(board, "wireless", viewModel.eligibility).allowed;
@@ -128,6 +132,14 @@ export function mountDashboard({ session, selectTransport, timers, environment }
     setUi({ action_error: null });
     try { await operation(); } catch (error) { setUi({ action_error: describe(error) }); }
   }
+
+  element("settings-open").addEventListener("click", () => settingsDialog.showModal());
+  element("settings-close").addEventListener("click", () => settingsDialog.close());
+  element("benchmark-open").addEventListener("click", () => {
+    queryElement("details#self-test-disclosure").open = true;
+    benchmarkDialog.showModal();
+  });
+  element("benchmark-close").addEventListener("click", () => benchmarkDialog.close());
 
   for (const [id, dialog, bluetooth] of /** @type {[string, HTMLDialogElement, boolean][]} */ (
     [["usb-open", usbDialog, false], ["bluetooth-open", bluetoothDialog, true]])) {

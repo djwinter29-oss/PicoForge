@@ -143,6 +143,7 @@ test("server dashboard retains storage visibility through stale reports without 
       render(state);
       assert.equal(el('[aria-labelledby="memory-title"]').hidden, true);
       assert.equal(el('[aria-labelledby="self-test-title"]').hidden, true);
+      assert.equal(el("#benchmark-open").disabled, true);
       state.memory = null;
       state.msc = null;
       state.storage_stale = true;
@@ -154,6 +155,7 @@ test("server dashboard retains storage visibility through stale reports without 
 
       render(state);
       assert.equal(el('[aria-labelledby="memory-title"]').hidden, false, "Confirmed card insertion must update layout");
+      assert.equal(el("#benchmark-open").disabled, false);
       state.memory = null;
       state.storage_stale = true;
 

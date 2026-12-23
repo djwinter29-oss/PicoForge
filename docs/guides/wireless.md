@@ -10,9 +10,9 @@ credentials are boot settings. See the
 
 ## Configuration and operation
 
-Use USB to provision wireless settings. In Python and .NET, open the selected board's **Boot configuration**. In the
-Direct dashboard, open **Board configuration**. Use **Configure…** to scan/test Wi-Fi or create a Control key; the
-radio switches are separate next-boot controls.
+Use USB to provision wireless settings. Select **Device information** to open **Boot configuration** in Python and
+.NET, or **Board configuration** in Direct. Use **Configure…** to scan/test Wi-Fi or create a Control key; the radio
+switches are separate next-boot controls.
 
 ### Wi-Fi
 

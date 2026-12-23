@@ -105,7 +105,7 @@ export function deriveControlsViewModel(state, ui, environment) {
           : bluetooth && state.connected ? `Connected to ${ui.bleName || state.hardware?.board_name || "PicoForge"}.`
             : "Enter the control key, then scan for nearby PicoForge boards.",
       "msc-control": state.msc?.enabled ? "Return to Pico" : "Enable USB drive",
-      "settings-note": settingsNote, "msc-note": mscNote,
+      "settings-note": settingsNote, "settings-dialog-note": settingsNote, "msc-note": mscNote,
     },
     hideStatus: !state.error && Boolean(settingsNote),
   };

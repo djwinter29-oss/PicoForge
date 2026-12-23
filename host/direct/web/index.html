@@ -38,7 +38,9 @@ Copyright (c) 2026 Ji Dong
 
     <section aria-labelledby="identity-title">
       <div class="section-heading">
-        <h2 id="identity-title">Device information</h2>
+        <h2 id="identity-title"><button class="heading-link" id="settings-open" type="button"
+          aria-haspopup="dialog" aria-controls="settings-dialog">Device information <span aria-hidden="true">⚙</span>
+          <span class="sr-only">: open board configuration</span></button></h2>
         <div class="actions" aria-label="Board controls">
           <button class="button button-led" id="led-control" type="button" data-state="unknown"
             aria-pressed="false" title="Onboard LED unavailable" disabled>Board LED: --</button>
@@ -61,16 +63,10 @@ Copyright (c) 2026 Ji Dong
       </div>
     </section>
 
-    <section class="runtime" aria-labelledby="settings-title">
-      <div class="section-heading">
-        <div>
-          <h2 id="settings-title">Board configuration</h2>
-        </div>
-        <div class="actions">
-          <button class="button" id="settings-save" type="button" disabled>Save&amp;Reboot</button>
-          <button class="button button-secondary" id="settings-reboot" type="button" disabled>Reboot Board</button>
-        </div>
-      </div>
+    <dialog class="confirmation-dialog settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+      <p class="dialog-eyebrow">DEVICE CONFIGURATION</p>
+      <h2 id="settings-title">Board configuration</h2>
+      <p class="dialog-intro">Configure startup settings. Saving writes to flash and restarts the board.</p>
       <div class="settings-controls">
         <label for="settings-clock">System clock
           <select id="settings-clock" disabled>
@@ -120,13 +116,20 @@ Copyright (c) 2026 Ji Dong
           </table>
         </div>
       </details>
-    </section>
+      <p class="dialog-feedback" id="settings-dialog-note" role="status"></p>
+      <p class="dialog-feedback" id="settings-dialog-error" role="alert"></p>
+      <div class="dialog-actions">
+        <button class="button button-cancel" id="settings-close" type="button">Close</button>
+        <button class="button" id="settings-save" type="button" disabled>Save&amp;Reboot</button>
+      </div>
+    </dialog>
 
     <section class="runtime" aria-labelledby="runtime-title">
       <div class="section-heading">
         <div>
           <h2 id="runtime-title">Live diagnostics</h2>
         </div>
+        <button class="button button-secondary" id="settings-reboot" type="button" disabled>Reboot Board</button>
       </div>
       <dl class="runtime-grid runtime-summary">
         <div><dt>Uptime</dt><dd id="uptime">--</dd></div>
@@ -147,7 +150,10 @@ Copyright (c) 2026 Ji Dong
     <section class="runtime" aria-labelledby="memory-title">
       <div class="section-heading">
         <div>
-          <h2 id="memory-title">Storage</h2>
+          <h2 id="memory-title"><button class="heading-link" id="benchmark-open" type="button"
+            aria-haspopup="dialog" aria-controls="benchmark-dialog" disabled>Storage <span aria-hidden="true">↗</span>
+            <span class="sr-only">: open storage benchmark</span></button></h2>
+          <span class="benchmark-summary" id="benchmark-summary">Benchmark: Unavailable</span>
         </div>
         <button class="button" id="msc-control" type="button" disabled>Enable USB drive</button>
       </div>
@@ -165,13 +171,15 @@ Copyright (c) 2026 Ji Dong
     </section>
 
 
-    <section class="runtime self-test self-test-meter" id="self-test-meter" aria-labelledby="self-test-title">
+    <dialog class="confirmation-dialog benchmark-dialog self-test" id="benchmark-dialog" aria-label="Storage benchmark">
+      <div class="self-test-meter" id="self-test-meter" aria-labelledby="self-test-title">
       <details class="pin-map-disclosure self-test-disclosure" id="self-test-disclosure">
         <summary>
           <h2 id="self-test-title">Storage benchmark</h2>
           <span class="self-test-label" id="self-test-state">Unavailable</span>
         </summary>
         <div class="self-test-body">
+          <p>Write, read and verify a temporary file. Back up the card first; this test causes wear.</p>
           <div class="self-test-controls">
             <label for="self-test-size">Test file size (MiB)<input id="self-test-size" type="number" min="1" max="1024" step="1" value="32"></label>
             <button class="button" id="self-test-start" type="button" disabled>Start benchmark</button>
@@ -190,7 +198,11 @@ Copyright (c) 2026 Ji Dong
           <p class="sample-time" id="self-test-freshness" role="status">self-test: unavailable</p>
         </div>
       </details>
-    </section>
+      </div>
+      <p class="dialog-feedback" id="benchmark-dialog-error" role="alert"></p>
+      <div class="dialog-actions"><button class="button button-cancel" id="benchmark-close"
+        type="button">Close</button></div>
+    </dialog>
 
     <dialog class="confirmation-dialog" id="configuration-dialog" aria-labelledby="configuration-dialog-title"
       aria-describedby="configuration-dialog-profile configuration-warning direct-configuration-wireless-warning configuration-force-warning">
