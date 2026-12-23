@@ -40,7 +40,7 @@ tools/firmware/build.sh --board pico --sdcard-transport SDIO_PIO
 tools/firmware/build.sh --board pico2 --sdcard-transport SPI
 ```
 
-Supported build-wrapper board values are `pico`, `pico_w`, `pico2`, and `pico2_w`; transports are `SDIO_PIO` and `SPI`.
+Choose a [board and transport](../reference/build-configuration.md#hardware-and-tuning-options) to match your wiring.
 Use a different `--build-dir` when comparing configurations. The default image uses the SDK stock clock.
 A successful cross-build does not qualify
 physical USB, GPIO, card timing, or storage reliability.
@@ -50,8 +50,7 @@ Look in `build/firmware-<board>-<transport>/` for the dated image. Stock-clock P
 [Flash the board](../getting-started.md#2-flash-the-board), then select clock and SD-speed profiles in
 [dashboard settings](../reference/settings.md#host-dashboard-settings), not through build options.
 
-Enable or disable optional modules with `--benchmark ON|OFF` and `--wireless ON|OFF` (both default ON). For module
-effects, transport/port dependencies and configuration-specific checks, use the
+For optional module flags, defaults, transport/port dependencies and configuration-specific checks, use the
 [build configuration reference](../reference/build-configuration.md).
 
 ## Firmware Unit Tests
@@ -84,9 +83,7 @@ tools/validation/coverage-firmware.sh
 
 Coverage requires at least one unit test.
 
-Tests belong under `firmware/tests/`, mirroring the production source subtree. Keep test ownership with the module or
-application service whose behavior is under test. The firmware test guide documents naming, fixtures, coverage, and
-the boundary between host fakes and real hardware behavior.
+See [firmware test placement and fixtures](../../firmware/tests/README.md) before adding a test.
 
 ## Repository Validation
 
@@ -96,12 +93,12 @@ and the standalone command.
 
 The local validation wrapper runs shell checks, repository contracts, Ceedling checks and tests, SDIO PIO
 timing models, the `pico`/`pico2` × SDIO/SPI FreeRTOS build matrix, and MSC artifact checks.
-PR/release workflows additionally build `pico_w` and `pico2_w`; see the [release guide](releases.md).
+It excludes the [bare-metal smoke build](../reference/sdcard/README.md#execution-environment-ports).
+For CI coverage, see the [release guide](releases.md).
 
 ```sh
 tools/validation/validate.sh
 ```
 
-Use `tools/validation/validate.sh --help` for options to restrict a board or skip a validation phase. PIO timing models
-need `pioasm` from an SDIO_PIO build. The
+Use `tools/validation/validate.sh --help` for options to restrict a board or skip a validation phase. The
 [test ownership index](../../tests/README.md) lists inputs and limits for each test class.

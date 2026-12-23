@@ -2,18 +2,13 @@
 
 [Development](../docs/development/README.md)
 
-This directory structure separates firmware unit tests, repository-level contracts, and hardware test documentation. Keep tests in the location that matches what they verify; do not treat a host pass as hardware qualification.
+Choose a suite by what it verifies. For the Python commands below, activate the
+[`project` profile](../docs/development/README.md#python-test-environment) and work from the repository root.
 
 ## Firmware Unit Tests
 
-[firmware/tests/](../firmware/tests) is the home for Ceedling tests of C modules under `firmware/src/`, including board profiles, drivers, platform services and USB callbacks.
-
-- Name test files `test_*.c`.
-- Use Unity assertions and CMock for hardware-facing collaborators.
-- Use scoped SDK/RTOS fakes for host-testable behavior. Real GPIO, DMA, interrupt scheduling, USB traffic and electrical timing still require hardware validation.
-- Use the repository-root `project.yml` and `tools/validation/setup-ceedling-testing.sh` to configure and run Ceedling.
-
-See [firmware test guidance](../firmware/tests/README.md) for test placement, scoped fixtures and commands.
+For C module behavior, use [Ceedling tests and fixtures](../firmware/tests/README.md).
+[Firmware development](../docs/development/firmware.md#firmware-unit-tests) covers setup, execution and coverage.
 
 ## Repository Contracts
 
@@ -28,16 +23,10 @@ See [firmware test guidance](../firmware/tests/README.md) for test placement, sc
 | [contracts/test_load_tcl_quoting.py](contracts/test_load_tcl_quoting.py) | Verify OpenOCD argument quoting and validation using a fake executable |
 | [test_validation_integrity.py](test_validation_integrity.py) | Validation-integrity regressions (outside `contracts/`, marked `contracts`) using copied sources and valid/broken ARM ELF fixtures |
 
-Run from the repository root:
-
 ```sh
-python3 tools/test_env/setup.py project
-source .venv/bin/activate
 python3 -m pytest tests -m contracts
 ```
 
-See the [shared test environment](../docs/development/README.md#python-test-environment) for Windows activation
-and additional profiles.
 These tests require initialized TinyUSB/FreeRTOS sources, host GCC, CMake, Ruby and Arm GNU `nm`/`readelf`,
 but do not compile firmware or require a connected board.
 The FatFs integration regression uses only temporary sparse files (1 MiB, 16 MiB, 1 GiB, 4 GiB, 32 GiB and 128 GiB
@@ -83,7 +72,7 @@ python3 -m pytest tests/artifacts/test_msc_elf.py -m artifacts \
     --elf "$(cat build/validation-pico2-SDIO_PIO/pico_forge_elf.txt)"
 ```
 
-`validate.sh` builds the four Pico/Pico 2 × SDIO/SPI FreeRTOS combinations and invokes the MSC artifact check.
+The [local validation workflow](../docs/development/firmware.md#repository-validation) runs the MSC check.
 The bare-metal port artifact test is a separate developer-only direct CMake
 smoke check, not a product build. See the [driver smoke build instructions](../docs/reference/sdcard/README.md#execution-environment-ports)
 and supply its build directory explicitly:
@@ -108,7 +97,6 @@ Procedures requiring a board or probe should distinguish a partial run from a co
 
 ## Project Validation
 
-Install the `project` profile in the shared test environment before running project validation.
 All project Python tests use pytest discovery,
 registered markers and normal assertions. PIO timing combinations and artifact
 inputs are parametrized so failures identify the individual case.
@@ -117,17 +105,8 @@ using pytest 9's native `[tool.pytest]` table.
 
 For checks that do not require firmware builds, use `-m contracts`.
 Use `-k NAME` to filter cases and `--junitxml=build/project-tests.xml` for CI reports.
-Firmware CI runs common contracts, integrity regressions and MSC artifact
-tests after each normal FreeRTOS board build; PR jobs also build a
-benchmark- and wireless-disabled variant for every board/transport pair. PIO
-models run only after SDIO_PIO FreeRTOS builds. The local validation runner
-builds the four FreeRTOS board/transport combinations; it does not build the
-bare-metal smoke targets.
-
-Run [validate.sh](../tools/validation/validate.sh) from the repository root for
-shell syntax checks, these project tests, Ceedling tests, PIO models and
-RP2040/RP2350 firmware builds. Run
-[coverage-firmware.sh](../tools/validation/coverage-firmware.sh) for firmware coverage.
+See [local validation](../docs/development/firmware.md#repository-validation) for the combined runner and
+[CI workflows](../docs/development/releases.md) for automated build coverage.
 
 Keep test assertions and regression fixtures here; keep setup, orchestration
 and benchmark analysis tools in [tools/validation/](../tools/validation).

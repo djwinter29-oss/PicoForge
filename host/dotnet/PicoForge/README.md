@@ -12,7 +12,7 @@ Monitor PicoForge boards over USB HID and use the local dashboard at <http://127
    [download verification](../../../docs/getting-started.md#download-and-verify).
 2. Install native HID dependencies if needed:
    - Debian/Ubuntu: `sudo apt install libhidapi-hidraw0`; configure
-     [HID permissions](../../../tools/host/hid-permissions-setup.sh) and reconnect the board.
+     [HID permissions](../../../docs/guides/README.md#linux-hid-permissions).
    - macOS: `brew install hidapi`.
 3. Run `PicoForge.exe` on Windows or `./PicoForge` on Linux/macOS, then open <http://127.0.0.1:5000/>.
    Pass `--port 5001` if another application uses port 5000.
@@ -48,8 +48,7 @@ the intended board. Identity/configuration may briefly show as waiting while mon
 then show current board identity and available telemetry. Storage and radio details depend on board capabilities.
 
 Use only one dashboard/HID monitor per board; close competing Python, .NET or Direct connections.
-Python and .NET share the frontend in `host/web/src`; Direct is an independent implementation under the
-[Direct independence policy](../../../docs/development/host-tools.md#direct-dashboard-independence).
+See [dashboard controls and board guides](../../../docs/guides/README.md#dashboard-controls) for everyday operation.
 
 ## Troubleshooting and Safety
 
@@ -63,13 +62,8 @@ Python and .NET share the frontend in `host/web/src`; Direct is an independent i
 | Wi-Fi cleanup is required | Follow **Clear Wi-Fi test** recovery; unrelated writes remain blocked until cleanup succeeds. |
 | Native HID cleanup fails | Restart the host; it deliberately does not open a replacement handle after failed cleanup. |
 
-Before changing storage or persistent settings, read the relevant safety procedure:
-
-- [USB storage ownership and safe eject](../../../docs/guides/storage.md#share-the-card-with-your-computer)
-- [Force-return risks](../../../docs/reference/usb-hid.md#msc-force-return-safety)
-- [Forced Save&Reboot and data-loss confirmation](../../../docs/reference/settings.md#forced-save-and-reboot)
-- [SD-card benchmark safety](../../../docs/guides/sdcard-benchmark.md)
-- [Wi-Fi TCP console setup and security](../../../docs/guides/console.md#wi-fi-tcp-terminal)
+Back up the card before testing. [Safely eject](../../../docs/guides/storage.md#share-the-card-with-your-computer)
+before returning storage or saving settings; forced interruption risks data loss. Use TCP only on a trusted LAN.
 
 ## Develop and Test
 
@@ -80,19 +74,9 @@ Before changing storage or persistent settings, read the relevant safety procedu
 | `Hid/` | HID transport and serialized monitoring |
 | `Dashboard/` | Board selection, HTTP endpoints and TCP console bridge |
 
-Build/publish copies current `host/web/src` assets into `wwwroot`; edit shared source, not generated copies.
-Run hardware-free tests from the repository root:
-
-```sh
-dotnet test host/dotnet/PicoForge.sln --configuration Release --filter "Category!=Performance"
-```
-
 For API exploration, set `ASPNETCORE_ENVIRONMENT=Development` to expose `/openapi/v1.json`.
-Requests select a board with `?board=<id>` from `GET /api/boards`; `GET /api/status` returns its current snapshot.
-The [host development guide](../../../docs/development/host-tools.md) owns shared frontend checks,
-[API contracts](../../../docs/reference/host-api.md#shared-api-contract),
-[command ownership](../../../docs/reference/host-api.md#command-ownership-and-cancellation) and
-[.NET lifecycle design](../../../docs/reference/host-api.md#net-host-lifecycle).
+See [host development](../../../docs/development/host-tools.md) for shared frontend changes and test commands,
+and [host contracts](../../../docs/reference/host-api.md) for HTTP routes, command ownership and .NET lifecycle.
 The [HID reference](../../../docs/reference/usb-hid.md) owns the wire protocol.
 Passing host tests does not establish physical USB/storage reliability; use the
 [.NET hardware procedure](../../../docs/development/hardware-validation.md#qualify-the-net-host-with-hardware).

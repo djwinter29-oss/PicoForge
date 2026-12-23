@@ -353,7 +353,7 @@ initializing hardware or touching media.
 tools/firmware/build.sh --board pico2 --sdcard-transport SDIO_PIO
 
 # Developer-only driver link check; also supports pico and SPI.
-cmake -S firmware -B build/driver-smoke-pico2-sdio \
+cmake -S firmware -B build/driver-smoke-pico2-sdio -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON \
   -DPICO_BOARD=pico2 -DPF_SDCARD_PORT=BAREMETAL -DPF_SDCARD_TRANSPORT=SDIO_PIO
 cmake --build build/driver-smoke-pico2-sdio
 ```
@@ -368,10 +368,8 @@ it does not automatically select the bare-metal smoke target.
 Ceedling tests run both bare-metal facade transports on the host, including
 byte-preserving transfers, recursive reservations, sync, and ownership rejection.
 See [firmware test guidance](../../../firmware/tests/README.md#host-behavior-regressions).
-[test_sd_ports.py](../../../tests/artifacts/test_sd_ports.py) inspects cross-build artifacts.
-`validate.sh` builds the four FreeRTOS board/transport combinations; it does not
-build the bare-metal smoke targets. Use the direct CMake build above and pass its
-directory to the artifact test as described in the [test ownership index](../../../tests/README.md#build-artifact-tests).
+For the [bare-metal artifact check](../../../tests/README.md#build-artifact-tests), supply the build directory
+from the direct CMake example above, not a FreeRTOS application build.
 
 ### Block API
 

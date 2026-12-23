@@ -73,37 +73,16 @@ Use **Rescan** and the dashboard's board selector to switch between attached boa
 per board; separate host processes can conflict for access. Python and .NET both default to port 5000, so use a
 different port when running both.
 
-On Linux, if HID access is denied, run [the permission setup script](../../tools/host/hid-permissions-setup.sh) from
-the source checkout, reconnect the board, and restart the dashboard:
-
-```sh
-tools/host/hid-permissions-setup.sh
-```
+If USB access is denied on Linux, check [HID permissions](../../docs/guides/README.md#linux-hid-permissions).
 
 ## Dashboard Operations
 
-- **Monitor:** live board identity, runtime, memory, pins, SD-card details, and board LED control.
-- **Boot configuration:** select **Device information** to save clock, storage-speed, and supported radio settings
-  with **Save&Reboot**.
-  **Reboot Board** uses the already saved settings. See [settings and save safety](../../docs/reference/settings.md).
-- **SD storage:** **Enable USB drive** hands the card to the computer; firmware file operations and self-tests are
-  unavailable while USB owns it. Safely eject before returning it. **Return to Pico** requires data-loss confirmation;
-  successful remount does not prove filesystem integrity. See
-  [storage setup and use](../../docs/guides/storage.md) and
-  [force-return risks](../../docs/reference/usb-hid.md#msc-force-return-safety).
-- **SD benchmark:** select **Storage** to start/cancel the firmware self-test and view verified bytes and throughput.
-  It writes a temporary file: back up card data and follow the [benchmark procedure](../../docs/guides/sdcard-benchmark.md).
-- **W-board wireless:** provision Wi-Fi and a Control key over USB. Bluetooth connections use the independent
-  Direct dashboard. See [wireless setup and security limits](../../docs/guides/wireless.md).
-- **Wi-Fi console:** a connected SSID/IP link opens the local TCP console when supported by firmware. Each dashboard
-  process allows one active console session, bound to its selected board. The board's TCP service can require its saved
-  Control key, but traffic is always unencrypted; use only on a trusted LAN. See
-  [console setup and session limits](../../docs/guides/console.md#wi-fi-tcp-terminal).
+Use the [dashboard controls and board guides](../../docs/guides/README.md#dashboard-controls) for settings,
+wireless setup, USB storage and benchmarking. Back up the card before testing and safely eject before returning it.
+Do not replay a write after an uncertain result.
 
-Commands can be rejected or remain uncertain after a timeout/disconnect; delivery is not completion.
-Do not replay uncertain writes. Feature availability and safety gates follow the connected firmware.
-Builds and host tests do not establish physical hardware reliability; see the
-[qualification gaps](../../docs/evidence/README.md).
+Each Python dashboard process allows one active [TCP console](../../docs/guides/console.md#wi-fi-tcp-terminal)
+bound to its selected board. Traffic is unencrypted; use only a trusted LAN.
 
 ## Development and License
 

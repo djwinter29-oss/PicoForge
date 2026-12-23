@@ -94,15 +94,12 @@ and cancels pending rendering on navigation. Keep native copy line breaks and ke
 
 ### Choose the smallest check
 
-For the complete hardware-free host wrapper:
+With the [`host` profile active](README.md#python-test-environment), run the hardware-free host wrapper:
 
 ```sh
-python3 tools/test_env/setup.py host
-source .venv/bin/activate
 tools/validation/test-host.sh
 ```
 
-For Windows activation and profile details, see the [shared test environment](README.md#python-test-environment).
 The wrapper checks focused strict types, then Python, independent Direct/shared frontend and .NET
 tests. For a focused change, choose the relevant command:
 
@@ -125,11 +122,9 @@ Documentation-only changes use the [documentation checks](README.md#documentatio
 
 ### Shared browser checks
 
-Install browser prerequisites when setting up this suite, then run:
+Activate the [`host` and `browser` profiles](README.md#python-test-environment). Install the engines once, then run:
 
 ```sh
-python3 tools/test_env/setup.py host browser
-source .venv/bin/activate
 python3 -m playwright install --with-deps chromium firefox webkit
 python3 host/web/tests/browser/run.py --browser chromium firefox webkit
 ```

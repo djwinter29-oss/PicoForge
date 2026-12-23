@@ -21,7 +21,8 @@ Keep shared UI behavior backend-neutral; browser-specific USB handling belongs i
 | Route family | Contract owner |
 |---|---|
 | `GET /api/boards`, `GET /api/status` | This section. |
-| `POST /api/settings` | [Boot settings](settings.md#host-dashboard-settings). |
+| `POST /api/settings` | [Settings API](#settings-api) |
+| `POST /api/self-test` | [Self-test API](#self-test-api) |
 | `POST /api/wireless`, `/api/wireless/scan`, `/api/wireless/test`, `/api/wireless/cancel`, `/api/control/resync` | [Wireless integration](../development/wireless-integration.md#provisioning-lifecycle). |
 
 - `memory` owns `msc` and `filesystem_format`; `board_configuration` owns next-boot settings and boot-time `stored_*`
@@ -49,6 +50,16 @@ Wi-Fi transport failures use fixed per-endpoint uncertainty messages. Console co
 detail and are logged as warnings. Expected configuration-read failures preserve identity/input diagnostics with
 `settings_supported: false` and `settings_message`; configuration-dependent writes stop, while LED and read-only
 Re-sync remain available. Unexpected parser/programming faults are internal errors, not degraded connected success.
+
+### Settings API
+
+Read `settings_supported` and `board_configuration` from `GET /api/status` (.NET also sends a nullable `settings`).
+`POST /api/settings` requires `system_clock_mhz`, `sdcard_profile` and `radios`. It returns the values confirmed by
+the device. Unsupported values are invalid input; unsupported firmware and busy storage are state conflicts.
+
+The optional boolean `confirm_data_loss` defaults to `false`. Only explicit `true` requests the
+[forced-save path](settings.md#forced-save-and-reboot) while MSC owns the card. It does not override other
+storage or credential restrictions.
 
 ### Self-test API
 

@@ -10,9 +10,8 @@ credentials are boot settings. See the
 
 ## Configuration and operation
 
-Use USB to provision wireless settings. Select **Device information** to open **Boot configuration** in Python and
-.NET, or **Board configuration** in Direct. Use **Configure…** to scan/test Wi-Fi or create a Control key; the radio
-switches are separate next-boot controls.
+Connect over USB and open [dashboard settings](README.md#dashboard-controls). Use **Configure…** to scan/test Wi-Fi
+or create a Control key; the radio switches are separate next-boot controls.
 
 ### Wi-Fi
 
@@ -44,8 +43,7 @@ Credential changes require the ordinary dashboard save path and cannot use force
 storage; safely eject first. See the
 [forced-save policy](../reference/settings.md#forced-save-and-reboot).
 
-Python and .NET manage the selected USB-attached board and do not connect over BLE. Direct supports USB and BLE, with
-a restricted set of actions over BLE. See the [Direct dashboard guide](../../host/direct/README.md).
+For the actions available over BLE, see [Direct controls](../../host/direct/README.md#controls).
 
 Live diagnostics report wireless state; an enabled switch does not mean the radio is connected. The optional TCP CLI
 is a separate service, not a Wi-Fi dashboard connection. It requires Wi-Fi, its saved enable switch, and a Control

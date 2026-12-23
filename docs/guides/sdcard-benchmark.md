@@ -19,14 +19,13 @@ byte counts, average MiB/s, verification results, and cleanup errors.
 
 ## Running
 
-The benchmark is an optional module: the build wrapper includes it unless `--benchmark OFF` is given; direct CMake
-builds omit it by default. See [build configuration](../reference/build-configuration.md#optional-modules).
+The benchmark is an [optional firmware module](../reference/build-configuration.md#optional-modules).
 Without benchmark support, dashboards disable its controls; normal storage, filesystem commands and MSC remain available.
 
 1. Keep the card owned by Pico: safely eject and disable MSC if it is enabled.
 2. Wait for automatic mounting and fresh mounted-filesystem status. If mounting fails or was deliberately suppressed,
    inspect the storage error first; `storage mount` is a manual retry, not a routine prerequisite for each test.
-3. Open one dashboard, connect to its vendor HID interface, and select **Storage** to open the benchmark.
+3. Connect one dashboard to the vendor HID interface and open the [benchmark controls](README.md#dashboard-controls).
 4. Choose an integer file size from 1 to 1024 MiB; the default is 32 MiB.
    The test streams through its fixed buffer, not a file-sized RAM allocation. Larger tests take longer and
    write more data; sufficient free space and (when enabled) contiguous preallocation are still required.

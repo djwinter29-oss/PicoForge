@@ -98,16 +98,13 @@ types. Typing is incremental: the wider configuration still permits implicit `an
 
 ## Browser Checks
 
-Install the latest test-only dependency and Chromium, then run:
+Use the [`browser` profile](README.md#python-test-environment). Install Chromium once, then run:
 
 ```sh
-python3 tools/test_env/setup.py browser
-source .venv/bin/activate
 python3 -m playwright install chromium
 python3 host/direct/tests/browser/run.py
 ```
 
-For Windows activation and profile details, see the [shared test environment](README.md#python-test-environment).
 The runner owns an ephemeral loopback server and fails on incomplete checks, assertion failures, or browser errors.
 No browser-automation dependency is required by the dashboard at runtime.
 

@@ -18,7 +18,7 @@ Use these workflows from a source checkout. Installation and everyday board oper
 | Change radio execution, provisioning, or TCP authorization | [Wireless integration](wireless-integration.md) |
 | Decide where a test belongs or supply artifact-test inputs | [Test ownership](../../tests/README.md) |
 | Set up Python tests or refresh dependencies | [Python test environment](#python-test-environment) |
-| Edit or reorganize documentation | [Documentation changes](#documentation-changes) |
+| Edit or reorganize documentation | [Ownership and boundaries](documentation.md) · [Checks](#documentation-changes) |
 | Tag, package, or publish a release | [Release and publishing](releases.md) |
 | Prepare a contribution | [Contributing](../../CONTRIBUTING.md) |
 
@@ -50,21 +50,10 @@ version. `--venv-dir PATH` and the wrappers' `PYTHON` override are available for
 
 ## Documentation Changes
 
-Give each procedure or contract one home. Link to it from other pages. Repeat short safety warnings at the point
-of action, not complete procedures.
-
-- Keep the project overview in the root README and navigation in the [documentation home](../README.md).
-- Put operating steps in user guides, contributor workflows in development and exact contracts in reference.
-  Component READMEs cover installation and everyday use; test READMEs cover suite placement and fixture rules.
-- Keep dated evidence separate from current instructions. Preserve each record's revision, configuration and limits.
-- Use descriptive lowercase hyphenated filenames. Link new pages from their section index and back to it.
-  When moving a page, update relative links and inbound anchors.
-
-From the repository root:
+Use [documentation ownership](documentation.md) to choose the page to update. With the
+[`project` profile active](#python-test-environment), run from the repository root:
 
 ```sh
-python3 tools/test_env/setup.py project
-source .venv/bin/activate
 python3 -m pytest tests/contracts/test_documentation_links.py
 ```
 

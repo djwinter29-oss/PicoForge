@@ -51,7 +51,7 @@ each other, so these are not independent modules.
 | Choice | Control | Default and limits |
 | --- | --- | --- |
 | Board/MCU | `PICO_BOARD=pico`, `pico_w`, `pico2`, or `pico2_w` | SDK board selection supplies hardware support; the wrapper defaults to `pico`. |
-| SD transport | `PF_SDCARD_TRANSPORT=SDIO_PIO` or `SPI` | `SDIO_PIO`; exactly one protocol backend, physical engine and board binding is linked. |
+| SD transport | `PF_SDCARD_TRANSPORT=SDIO_PIO` or `SPI` | `SDIO_PIO`; one backend and physical engine. Only the FreeRTOS application includes the matching board binding. |
 | SD execution port | `PF_SDCARD_PORT=FREERTOS` or `BAREMETAL` | `FREERTOS`; bare metal builds a driver smoke target, not the USB/filesystem application. |
 | Contiguous benchmark allocation | `PF_STORAGE_SELF_TEST_PREALLOCATE=ON` or `OFF` | OFF; relevant only when the benchmark is enabled. |
 | Fused SDIO CRC/copy | `PF_SDIO_PIO_FUSED_COPY=ON` or `OFF` | OFF; SDIO-only experimental optimization. |
@@ -68,7 +68,7 @@ clears them automatically. Flash the resulting UF2 as described in
 | Change | Smallest relevant checks |
 | --- | --- |
 | Benchmark behavior | `tools/validation/setup-ceedling-testing.sh test:test_file_benchmark`; build benchmark ON and OFF. |
-| Optional module gating | `test:test_usb_hid_modules_disabled`, `tests/contracts/test_led_runtime.py`, `tests/contracts/test_firmware_version.py`; PR CI builds every board/transport with both modules OFF. |
+| Optional module gating | `test:test_usb_hid_modules_disabled`, `tests/contracts/test_led_runtime.py`, `tests/contracts/test_firmware_version.py`; see [CI coverage](../development/releases.md). |
 | SD protocol or transport | Focused mirrored C tests, then build both SPI and SDIO on the affected MCU. |
 | Bare-metal port | [Driver smoke build and artifact checks](sdcard/README.md#execution-environment-ports); do not treat it as an application image. |
 | Fused copy or IRQ waits | [Controlled comparison procedure](sdcard/resources-and-performance.md#performance-controls-and-status), including both option states; IRQ waits also require synchronization tests. |
