@@ -155,7 +155,7 @@ jobs:
           sudo apt-get install -y --no-install-recommends cmake ninja-build
 
       - name: Install Arm GNU Toolchain
-        uses: carlosperate/arm-none-eabi-gcc-action@49f4db4520f840e77ab1e99b24cfac2c540a21b1 # v1
+        uses: carlosperate/arm-none-eabi-gcc-action@510830b176bac0a840d261f863842d4bd5b79689 # v1.15.0
         with:
           release: "13.3.Rel1"
 
@@ -228,7 +228,7 @@ jobs:
           cd dist
           sha256sum * > SHA256SUMS.txt
       - name: Publish GitHub release
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           tag_name: ${{ github.ref_name }}
           name: PicoForge ${{ github.ref_name }}
