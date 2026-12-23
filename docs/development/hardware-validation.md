@@ -1,113 +1,25 @@
-# Firmware Development and Testing
+# Hardware Validation
 
 [Documentation](../README.md) / [Development](README.md)
 
-This guide summarizes firmware build and test workflows for RP2040 and RP2350. The canonical C test placement and
-hardware limits are in [firmware test guidance](../../firmware/tests/README.md) and the
-[test ownership index](../../tests/README.md). System and layer boundaries are in the
-[architecture guide](../reference/architecture.md); the software HID protocol is implemented across firmware and host
-clients, while physical USB behavior remains a hardware-qualification item. The
-[HID Report Reference](../reference/usb-hid.md) is authoritative for the current contract.
-W-board host checks and target builds do not qualify physical Wi-Fi/BLE; the
-[wireless and BLE board checks](#wireless-and-ble-board-checks) are required for physical qualification.
+Choose the checks that match the change. For completed runs and outstanding gaps, see
+[known limits and evidence](../evidence/README.md).
 
-On this page: [prerequisites](#prerequisites) / [build](#build-firmware) /
-[unit tests](#firmware-unit-tests) / [repository checks](#repository-validation) /
-[board checks](#hardware-validation).
+| Area | Procedures |
+| --- | --- |
+| Storage | [Mounting and USB handoff](#storage-lifecycle-board-checks) · [SD-card transport](#sd-card-transport-board-checks) |
+| Board | [Boot settings](#boot-settings-board-checks) · [USB HID](#usb-hid-board-checks) · [Wi-Fi and BLE](#wireless-and-ble-board-checks) |
+| Dashboards | [Direct](#direct-dashboard-board-checks) · [Python](#qualify-the-python-host-with-hardware) · [.NET](#qualify-the-net-host-with-hardware) |
 
-## Prerequisites
-
-- Git with submodule support
-- CMake, Ninja (recommended), and the Arm GNU toolchain (`arm-none-eabi-gcc`)
-- Python 3.10+ with `venv` support for coverage tooling and repository tests
-- Ruby 3+, GCC, and matching `gcov` for Ceedling tests
-- The Pico SDK and FreeRTOS submodules pinned by the repository
-
-Initialize the required submodules from the repository root:
-
-```sh
-git submodule update --init --recursive
-```
-
-## Build Firmware
-
-Use the project wrapper from the repository root. It selects the pinned SDK and FreeRTOS submodules by default and
-creates a separate build directory for the selected board and storage transport:
-
-```sh
-tools/firmware/build.sh --board pico --sdcard-transport SDIO_PIO
-tools/firmware/build.sh --board pico2 --sdcard-transport SPI
-```
-
-Supported build-wrapper board values are `pico`, `pico_w`, `pico2`, and `pico2_w`; transports are `SDIO_PIO` and `SPI`.
-Use a different `--build-dir`
-when comparing configurations. The default image uses the SDK stock clock. A successful cross-build does not qualify
-physical USB, GPIO, card timing, or storage reliability.
-
-Enable or disable optional modules with `--benchmark ON|OFF` and `--wireless ON|OFF` (both default ON). For module
-effects, transport/port dependencies and configuration-specific checks, use the
-[build configuration reference](../reference/build-configuration.md).
-
-## Firmware Unit Tests
-
-Ceedling tests exercise host-testable C modules with Unity, CMock, and scoped SDK/RTOS fakes. Initialize the Embedded
-CLI submodule and let the wrapper install/check the configured test tools:
-
-```sh
-git submodule update --init firmware/third_party/embedded-cli
-tools/validation/setup-ceedling-testing.sh check
-tools/validation/setup-ceedling-testing.sh test:all
-```
-
-Run one focused test by its file basename, without `.c`:
-
-```sh
-tools/validation/setup-ceedling-testing.sh test:test_sd_protocol
-```
-
-The Embedded CLI checkout is required even for configuration validation; the wrapper does not fetch it.
-The wrapper provisions gcovr using `uv` when available or Python with venv support. For direct `ceedling` commands,
-add your user gem `bin` directory to `PATH` and run from the repository root.
-
-For HTML and Cobertura coverage under `build/ceedling/artifacts/gcov/gcovr/`:
-
-```sh
-tools/validation/coverage-firmware.sh
-```
-
-Coverage requires at least one unit test.
-
-Tests belong under `firmware/tests/`, mirroring the production source subtree. Keep test ownership with the module or
-application service whose behavior is under test. The firmware test guide documents naming, fixtures, coverage, and
-the boundary between host fakes and real hardware behavior.
-
-## Repository Validation
-
-Repository contracts cover cross-project configuration and build artifacts; they are distinct from firmware unit
-tests. Use the [repository contract instructions](../../tests/README.md#repository-contracts) for prerequisites
-and the standalone command.
-
-The local validation wrapper runs shell checks, repository contracts, Ceedling checks and tests, SDIO PIO
-timing models, the `pico`/`pico2` × SDIO/SPI FreeRTOS build matrix, and MSC artifact checks.
-PR/release workflows additionally build `pico_w` and `pico2_w`; see the [release guide](releases.md).
-
-```sh
-tools/validation/validate.sh
-```
-
-Use `tools/validation/validate.sh --help` for options to restrict a board or skip a validation phase. PIO timing models
-need `pioasm` from an SDIO_PIO build. The
-[test ownership index](../../tests/README.md) lists inputs and limits for each test class.
-
-## Hardware Validation
+## Before Testing
 
 Host tests and cross-builds do not establish physical behavior. Board validation must use the intended board, card,
 breakout, wiring, and exact firmware image. Follow the [hardware setup guide](../guides/hardware.md), storage
-[transport and qualification notes](../reference/sdcard/driver.md), and the specific procedure for the behavior
+[transport and qualification notes](../reference/sdcard/README.md), and the specific procedure for the behavior
 under test. Record partial runs as partial; passing tests do not imply sustained card integrity, safe power-loss
 recovery, or full MSC host compatibility.
 
-### Storage Lifecycle Board Checks
+## Storage Lifecycle Board Checks
 
 This is the hardware acceptance procedure for the
 [default-mounted storage design](../reference/architecture.md#storage-ownership-lifecycle), not a record of passing tests.
@@ -151,7 +63,7 @@ Record preparation/status visibility separately from storage correctness. The pr
 mounting/checking phase; existing wire states must not be reinterpreted to fake one.
 Host mocks cannot establish real flush/eject behavior or filesystem integrity after forced return.
 
-### Wireless and BLE Board Checks
+## Wireless and BLE Board Checks
 
 Host checks cover settings-record validation, proof vectors and mutations, payload boundaries, missing keys,
 restricted BLE writes, single-SET behavior, secret-free status and API errors. Wi-Fi state-machine tests cover boot
@@ -180,7 +92,7 @@ transport, host OS, and access point configuration. Do not use production creden
 Record results in the [validation records](../evidence/records/README.md). Partial runs and untested combinations
 remain qualification gaps; host checks and target builds do not substitute for these board checks.
 
-#### Direct Dashboard Board Checks
+## Direct Dashboard Board Checks
 
 This is an acceptance procedure, not a passing hardware record. Run it on both Pico W (RP2040) and Pico 2 W (RP2350)
 with the intended storage transport and browser. Record firmware/dashboard revisions, board, card/transport, host
@@ -210,7 +122,7 @@ Use controlled diagnostic/fault fixtures for deterministic failures; do not inte
 them. Keep browser-mock results separate from physical observations. An unavailable board, browser, or fault fixture
 is `not-run`, not a pass, and remains in the [qualification gaps](../evidence/README.md).
 
-### Boot Settings Board Checks
+## Boot Settings Board Checks
 
 Record the firmware commit, SDK/FreeRTOS revisions, board/MCU/flash model, transport, build clock, selected profiles,
 and host OS. Use expendable media, stop SD writes, disable MSC, and prevent USB/probe back-power during interruption
@@ -227,7 +139,7 @@ tests.
    record or complete defaults, never mixed fields. Save again to check recovery.
 4. Record save counts, timings, USB disconnects/timeouts, reboot results, and errors.
 
-### USB HID Board Checks
+## USB HID Board Checks
 
 Exercise CDC, 69-byte Feature `20` transfers, 49-byte Report `12` transfers, HID, MSC transitions, and USB
 re-enumeration on RP2040 and RP2350 hardware. Verify forced settings saves use the documented confirmation and
@@ -235,10 +147,55 @@ transaction flow, and that hosts never replay an uncertain command. Use the
 [USB HID reference](../reference/usb-hid.md) for wire details and the storage lifecycle checks above for card
 ownership behavior.
 
-### SD-Card Transport Board Checks
+## SD-Card Transport Board Checks
 
 For each supported board/card/transport combination, record card initialization, read/write self-test results,
 effective bus clock, and task stack high-water marks. Exercise card removal during I/O, host eject and BOT reset
 behavior, and power interruption during data and filesystem-metadata writes using expendable media. Read-only
 initialization does not exercise high-speed writes; follow the
 [SD-card performance procedure](../guides/sdcard-benchmark.md) for throughput measurements.
+
+## Qualify the Python Host with Hardware
+
+Host tests cannot establish real USB latency, CPU use or device handoff. Use representative RP2040/RP2350 boards:
+
+1. Record OS, Python version, firmware revision, board and storage/radio configuration. Launch the host and leave Live
+   diagnostics visible for at least 5 minutes; confirm runtime/storage/self-test reports remain current.
+2. Perform at least 10 USB detach/reconnect cycles; check selection, current telemetry and absence of duplicate workers.
+   Keep an unrelated board connected if multi-board use is in scope.
+3. Use a disposable/backed-up SD card. Enable USB storage, check firmware-owned controls are blocked during handoff,
+   safely eject and return ownership. Use force-return only with no valuable data and after reviewing its warning.
+4. On a W board and test access point, scan, test, cancel/clear and check completion/timeout recovery. Avoid production
+   credentials.
+5. Save disposable settings and reboot; check `reboot_pending` blocks writes until reconnection. Repeat after read-only
+   Re-sync confirms uncertain save/reboot, without resending. Refused/failed saves must not invent a reboot gate.
+6. Shut down while idle, testing Wi-Fi and authenticating TCP. Opening sockets must close; no late AUTH/session may
+   publish. Restart and reconnect normally. Already accepted HID operations may finish.
+7. If duplicate-serial boards are available, rescan with both attached: quarantine must block retained references while
+   leaving other boards usable. Disconnect both and rescan within the 30 s grace period; absence must not clear quarantine.
+   Reconnect one uniquely and confirm monitor reuse without replay.
+8. Record worst report/UI latency, process CPU, reconnect results and errors. Failed steps remain qualification gaps.
+
+Store dated observations in [validation records](../evidence/records/README.md) and outstanding coverage in
+[qualification gaps](../evidence/README.md).
+
+## Qualify the .NET Host with Hardware
+
+The 100 ms input poll observes firmware telemetry/storage/self-test emissions every 250/500/500 ms. Unit tests do not
+establish real freshness, multi-board CPU or storage durability. Use representative RP2040/RP2350 boards:
+
+1. Record OS, SDK/runtime, firmware, board and storage/radio configuration. Launch the host and leave Live diagnostics
+   visible for at least 5 minutes; check reports remain current.
+2. Perform at least 10 USB detach/reconnect cycles without stale/duplicate monitors. With multiple boards, verify an
+   unrelated board stays responsive during scans and initial monitor startup.
+3. Use a disposable/backed-up SD card. Enable USB storage, safely eject, return ownership and wait for fresh mounted
+   status. Exercise [forced-save recovery](../reference/settings.md#forced-save-and-reboot) only without valuable data.
+4. On a W board/test access point, scan/test/cancel during joining and as completion arrives. Check cleanup without
+   automatic resend. Failed cleanup must block writes/console across reconnect until explicit cleanup succeeds;
+   unknown delivery requires read-only Re-sync first. Avoid production credentials.
+5. Measure first status-response latency, time to current connected telemetry, worst report/UI delay, command latency,
+   idle/multi-board CPU and reconnect results. Compare 10/50/100 ms polling only with otherwise equivalent builds,
+   firmware, board, workloads and observation periods. Wakeup counts alone do not establish CPU reduction.
+
+Store dated observations in [validation records](../evidence/records/README.md) and outstanding coverage in
+[qualification gaps](../evidence/README.md). Failed checks are not qualified by passing unit tests.

@@ -97,7 +97,7 @@ when the external DET pull-up is selected. The breakout and driver both provide 
 combined strength. The storage worker initializes and mounts detected cards according to
 [the mounting policy](../reference/architecture.md#storage-ownership-lifecycle). Card capability negotiation and the
 saved storage speed target are defined by the
-[SPI transfer-clock policy](../reference/sdcard/driver.md#spi-transfer-clock); this is not a guaranteed 50 MHz bus.
+[SPI transfer-clock policy](../reference/sdcard/transfers.md#spi-transfer-clock); this is not a guaranteed 50 MHz bus.
 Mode changes require protocol reinitialization. When switching from SPI to native SDIO, fully remove card power:
 an MCU reset alone can leave the card latched in SPI mode. Fixed wiring does not imply hot switching.
 

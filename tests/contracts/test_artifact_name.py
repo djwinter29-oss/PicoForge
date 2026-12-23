@@ -34,7 +34,7 @@ def test_artifact_name_uses_platform_clock_and_utc_date(tmp_path, platform, labe
     script = tmp_path / "name.cmake"
     script.write_text(
         f'set(PICO_{platform} 1)\n'
-        f'include("{ROOT / "firmware/artifact_name.cmake"}")\n'
+        f'include("{ROOT / "firmware/cmake/artifact_name.cmake"}")\n'
         'message("NAME=${PF_ARTIFACT_NAME}")\n'
     )
     result = subprocess.run(

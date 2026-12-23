@@ -6,7 +6,7 @@ PicoForge keeps a small set of **next-boot settings** in one reserved flash sect
 shared SD-card speed profile, the wireless service switches and the private wireless credentials. They are changed at
 runtime, saved as one verified record, and take effect only at the next boot. This document owns the record format,
 the load/stage/save lifecycle, flash safety and how each setting is applied. The wire encoding of the settings
-commands is owned by the [USB HID reference](usb-hid.md); radio behavior is in
+commands is defined in the [HID control report](hid-control.md); radio behavior is in
 [wireless integration](../development/wireless-integration.md).
 
 On this page: [RAM lifecycle](#ram-copy-lifecycle) / [saving](#saving) / [record format](#record-format) /
@@ -214,7 +214,7 @@ its offset is derived from the SDK board definition, not hard-coded. No other pr
   `pico_add_linker_script_override_path()` override of `pico_flash_region.ld` (the map shows `0x1ff000` /
   `0x3ff000`), so an oversized image fails to link. `PICO_FLASH_SIZE_BYTES` keeps the physical size;
   `pico_override_flash_size()` is not used because it would change it.
-- A post-link step ([check_settings_sector.cmake](../../firmware/check_settings_sector.cmake)) compares
+- A post-link step ([check_settings_sector.cmake](../../firmware/cmake/check_settings_sector.cmake)) compares
   `__flash_binary_end` with the reserved sector before UF2/BIN/HEX outputs are generated.
   `tests/contracts/test_settings_sector.py` runs it with images ending at, before and after the sector start for
   both flash sizes.
@@ -342,4 +342,4 @@ tests interrupt the record at every byte boundary, check complete defaults with 
 verify recovery through a successful save. Separate system-clock tests exercise modelled clock and regulator APIs.
 
 For board-level settings checks, see the
-[Boot Settings Board Checks](../development/firmware-testing.md#boot-settings-board-checks).
+[Boot Settings Board Checks](../development/hardware-validation.md#boot-settings-board-checks).

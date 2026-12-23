@@ -14,22 +14,19 @@ You do not need an SD card for board monitoring.
 | Look up a setting, protocol, interface, or ownership rule | [Technical reference](reference/README.md) |
 | Check what has been tested and what remains unqualified | [Known limits and evidence](evidence/README.md) |
 
-## Shortcuts
+## Common Tasks
 
-- [Choose a dashboard](guides/README.md#dashboards)
-- [Enable or disable firmware modules](reference/build-configuration.md#optional-modules)
-- [Share an SD card with the computer](guides/storage.md#share-the-card-with-your-computer)
-- [Open the command console](guides/console.md#terminal)
-- [Find the right test suite](../tests/README.md)
+| Area | Start here | Next step |
+| --- | --- | --- |
+| Connect | [Choose a dashboard](guides/README.md#dashboards) | [Open a USB terminal](guides/console.md#terminal) |
+| Storage | [Wire an SD breakout](guides/hardware.md#sd-card-breakout) | [Share the card and safely eject](guides/storage.md#share-the-card-with-your-computer) |
+| Wireless | [Provision a W board over USB](guides/wireless.md) | [Connect a Wi-Fi terminal](guides/console.md#wi-fi-tcp-terminal) |
+| Firmware | [Build from source](development/firmware.md) | [Choose optional modules](reference/build-configuration.md#optional-modules) |
+| Testing | [Set up the test environment](development/README.md#python-test-environment) | [Choose a suite](../tests/README.md) or [check real hardware](development/hardware-validation.md) |
+
+## Troubleshooting
+
+- [The console stops responding](guides/console.md#stalled-output)
+- [The card will not mount or I/O fails](guides/storage.md#if-mounting-or-io-fails)
+- [USB storage is faulted](guides/console.md#faulted-msc-recovery)
 - [Report a security issue](../SECURITY.md)
-
-## Keeping These Docs Maintainable
-
-- Keep the project overview in the root README; use this page for navigation.
-- Give each procedure or contract one home. Link to it from other audiences' pages instead of copying it.
-- Put operating steps in user guides, code/test workflows in development, and exact contracts in reference.
-  Component READMEs own installation and everyday use; test READMEs own suite placement and fixture rules.
-- Repeat short safety warnings where the action happens, not complete state machines or setup recipes.
-- Keep current instructions separate from dated evidence. Preserve the revision, configuration, and limits of each record.
-- Use descriptive lowercase hyphenated filenames and add a section-index link when adding a page. See
-  [documentation checks](development/README.md#documentation-changes).

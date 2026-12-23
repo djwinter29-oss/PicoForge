@@ -8,7 +8,7 @@ import subprocess
 import pytest
 
 
-GUARD = Path(__file__).resolve().parents[2] / "firmware/check_settings_sector.cmake"
+GUARD = Path(__file__).resolve().parents[2] / "firmware/cmake/check_settings_sector.cmake"
 
 
 @pytest.mark.parametrize("flash_size", [2 * 1024 * 1024, 4 * 1024 * 1024])

@@ -43,11 +43,12 @@ From the repository root:
 tools/host/run-python.sh
 ```
 
-The launcher creates `build/picoforge` and installs the package on first use. Set `PYTHON` to choose the base
-interpreter or `VENV_DIR` to choose its environment. For an explicit development installation in your active environment:
+The launcher creates `build/picoforge` and upgrades the editable package and its dependencies on each launch. Set
+`PYTHON` to choose the base interpreter or `VENV_DIR` to choose its environment. For an explicit development
+installation in your active environment:
 
 ```sh
-python -m pip install --editable host/python
+python -m pip install --upgrade --editable host/python
 ```
 
 ## Commands
@@ -116,4 +117,4 @@ Package metadata, dependencies, and the `picoforge` entry point are defined in [
 Import report codecs from `picoforge.reports`, HID access from `picoforge.hid`, and dashboard services from
 `picoforge.dashboard`. Each public package can be imported independently without opening a device.
 For module ownership, cleanup failure policy, and focused type checks, see
-[Python host design](../../docs/development/host-tools.md#python-host-design).
+[Python host design](../../docs/reference/host-api.md#python-host-design).

@@ -43,7 +43,7 @@ Erasing settings clears them. Passwords and keys are never included in status, d
 
 ## Provisioning lifecycle
 
-The [USB HID report reference](../reference/usb-hid.md#wireless-command-rules) is the sole source for the wireless wire
+The [USB HID report reference](../reference/hid-control.md#wireless-command-rules) is the sole source for the wireless wire
 contract: Report `1` capability, Report `2` service switches, Feature `12` status, Feature `20` opcodes, credential
 limits, staging, testing, expiry, scan, proof and validation. This section adds only radio and security behavior that
 those reports do not define.

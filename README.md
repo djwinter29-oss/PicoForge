@@ -58,7 +58,7 @@ PicoForge's documented firmware reuse path is a forked source checkout; it is no
 drop-in product API. [Fork this repository](https://github.com/djwinter29-oss/PicoForge/fork) for downstream product
 features, and pin the PicoForge revision and dependencies you have tested.
 
-Start with the [firmware workflow](docs/development/firmware-testing.md) and
+Start with the [firmware workflow](docs/development/firmware.md) and
 [build configuration](docs/reference/build-configuration.md) to choose board, transport, and optional modules.
 Add product behavior in the application layer, keep board assignments in
 [`firmware/src/config/board.c`](firmware/src/config/board.c), and follow the

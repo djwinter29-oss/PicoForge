@@ -2,7 +2,7 @@
 
 [Documentation](../../README.md) / [Evidence](../README.md) / [Records](README.md)
 
-Date: 2026-10-16. Migrated unchanged from [SD-card driver design](../../reference/sdcard/driver.md).
+Date: 2026-10-16. Migrated unchanged from [SD-card driver design](../../reference/sdcard/README.md).
 
 **Scope:** the connected 128 GB SB128 card on the fixed-clock implementation at a 25 MHz transfer target. These checks
 did not establish sustained throughput and do not describe the current firmware.

@@ -18,7 +18,7 @@ TEST_INCLUDE_PATH("firmware/tests/support/storage")
 #define configNUMBER_OF_CORES 2
 TaskHandle_t xTaskGetIdleTaskHandleForCore(BaseType_t core);
 uint64_t ulTaskGetRunTimeCounter(TaskHandle_t task);
-#define RUNTIME_SOURCE "app/runtime_stats.c"
+#define RUNTIME_SOURCE "platform/runtime_stats.c"
 #include RUNTIME_SOURCE
 
 char test_end[1], test_mem[64];

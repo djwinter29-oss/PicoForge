@@ -56,5 +56,5 @@ the [Bluetooth protocol](../reference/bluetooth.md) and [settings design](../ref
 ## Qualification
 
 Host checks and target builds do not qualify physical radio behavior. Follow the
-[wireless and BLE board checks](../development/firmware-testing.md#wireless-and-ble-board-checks) and review current
+[wireless and BLE board checks](../development/hardware-validation.md#wireless-and-ble-board-checks) and review current
 [qualification gaps](../evidence/README.md) before relying on a hardware configuration.

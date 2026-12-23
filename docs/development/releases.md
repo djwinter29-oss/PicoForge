@@ -26,7 +26,7 @@ Treat a release as a versioned foundation, not a promise that every downstream w
 Before tagging:
 
 - Confirm the intended revision passes the relevant firmware, host, and repository checks described in
-  [firmware testing](firmware-testing.md) and [host development](host-tools.md).
+  [firmware testing](firmware.md) and [host development](host-tools.md).
 - Review [qualification gaps](../evidence/README.md) and link applicable evidence in the release notes.
   Distinguish implemented features from physical qualification.
 - Confirm the [README](../../README.md) and guides describe the packaged revision, supported configurations, and

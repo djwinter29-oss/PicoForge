@@ -26,7 +26,7 @@ Use the workflow for the code you changed; each owns its prerequisites and comma
 
 | Change | Validation |
 | --- | --- |
-| Firmware | [Firmware development and testing](docs/development/firmware-testing.md) |
+| Firmware | [Firmware development and testing](docs/development/firmware.md) |
 | Python/.NET or shared dashboard | [Host tools development](docs/development/host-tools.md#run-host-tests) |
 | Direct dashboard or bridge | [Direct development](docs/development/direct-dashboard.md) |
 | Documentation | [Documentation checks](docs/development/README.md#documentation-changes) |

@@ -5,9 +5,10 @@
 This reference owns the Bluetooth LE wire protocol of Pico W and Pico 2 W images: startup gating, advertising, the GATT
 layout, session unlock, per-command proofs, the 9-byte control form, and ATT error codes. Breaking wire changes use a
 new service UUID; compatible additions MAY retain this UUID. Byte 0 of each report and control payload remains its
-payload version. Payload layouts reused from USB and cross-transport command semantics are defined once in the [USB HID
-reference](usb-hid.md). Radio execution, credential persistence and the shared key store are in the [wireless
-integration](../development/wireless-integration.md). For user setup, see the [wireless guide](../guides/wireless.md).
+payload version. See the [USB HID reference](usb-hid.md) for shared payload layouts and the
+[control report](hid-control.md) for command semantics. [Wireless integration](../development/wireless-integration.md)
+covers radio execution, credential persistence and the shared key store. For setup, see the
+[wireless guide](../guides/wireless.md).
 
 The key words **MUST**, **MUST NOT**, **SHOULD**, **SHOULD NOT**, and **MAY** are to be interpreted as described
 in BCP 14 (RFC 2119, RFC 8174) when, and only when, they appear in all capitals.
@@ -245,7 +246,7 @@ sequenceDiagram
 ## Control Characteristic
 
 Writes to `0014` use a 9-byte form, not a truncated USB Feature `20` report. Status, error and detail values match
-[Feature `20`](usb-hid.md#report-id-20-control-command--result).
+[Feature `20`](hid-control.md#report-id-20-control-command--result).
 
 ### Request
 
@@ -288,13 +289,13 @@ prove which connection produced it.
    skip authentication.
 4. Opcodes `3`, `4` and `6`-`13` (assigned but USB-only): Unsupported/error `4` in the result slot.
    Unassigned opcodes: Unsupported/error `7`.
-5. Opcodes `1`, `2` and `5` follow the shared [error precedence](usb-hid.md#get-result) for their arguments and
+5. Opcodes `1`, `2` and `5` follow the shared [error precedence](hid-control.md#get-result) for their arguments and
    state. Otherwise-valid opcodes `2` and `5` return Busy/error `5` with detail `1` while a forced USB save is in
    flight, otherwise with detail `28` while unexpired USB-staged wireless values exist. Other resource conflicts
    return Busy as over USB. Opcode `1` remains available.
 
 USB and BLE keep separate result slots and transaction sequences; a request on one never replaces the other's result,
-and BLE requests never clear a pending USB TCP CLI proof. See [Feature `20` result semantics](usb-hid.md#get-result).
+and BLE requests never clear a pending USB TCP CLI proof. See [Feature `20` result semantics](hid-control.md#get-result).
 
 ### Uncertain Outcomes
 

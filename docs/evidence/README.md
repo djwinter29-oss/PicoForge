@@ -17,20 +17,20 @@ follow the [getting-started safety precautions](../getting-started.md#before-you
   interrupted writes or unexpected power loss.
 - **W-board radios:** physical Wi-Fi association/reconnect, BLE access/control, and coexistence with USB and storage
   remain unqualified. See the
-  [wireless and BLE board checks](../development/firmware-testing.md#wireless-and-ble-board-checks).
+  [wireless and BLE board checks](../development/hardware-validation.md#wireless-and-ble-board-checks).
 - **Direct dashboard hardware lifecycle:** host/browser mocks cover draft ownership, cancellation, expiry and
   recovery, but do not qualify USB/BLE reconnect, physical staging cleanup or forced saves on Pico W/Pico 2 W.
-  Follow the [Direct board checks](../development/firmware-testing.md#direct-dashboard-board-checks) and record
+  Follow the [Direct board checks](../development/hardware-validation.md#direct-dashboard-board-checks) and record
   each board/OS/browser combination separately.
 - **Python host timing and lifecycle:** the 50 ms HID polling interval, real report freshness, CPU cost under multiple
   monitors, USB detach/reconnect, MSC ownership handoff, completed-save/reboot gating, duplicate-identity recovery, and
   shutdown during wireless operations or TCP authentication have not yet been qualified on physical boards.
   Hardware-free tests cover these lifecycle gates, ordered LED publication, six-second wireless expiry, and known/unknown
   cancellation recovery, but do not close this gap. Follow the
-  [Python host hardware procedure](../development/host-tools.md#qualify-the-python-host-with-hardware).
+  [Python host hardware procedure](../development/hardware-validation.md#qualify-the-python-host-with-hardware).
 - **.NET host timing and lifecycle:** the 100 ms HID polling interval, report freshness, multi-board CPU cost, USB
   detach/reconnect, forced-save recovery, and MSC ownership handoff have not yet been qualified on physical boards.
-  Follow the [.NET host hardware procedure](../development/host-tools.md#qualify-the-net-host-with-hardware).
+  Follow the [.NET host hardware procedure](../development/hardware-validation.md#qualify-the-net-host-with-hardware).
 
 These are evidence gaps, not a claim that every listed scenario fails.
 
@@ -38,6 +38,4 @@ These are evidence gaps, not a claim that every listed scenario fails.
 
 - [Test and review records](records/README.md): dated measurements and reviews with configuration-specific scope.
 - [SD remediation matrix](sd-review.md): detailed review dispositions and outstanding measurement needs.
-- [Firmware development and testing](../development/firmware-testing.md): validation procedures and hardware limits.
-
-Keep detailed findings and test results in those authoritative documents rather than duplicating them here.
+- [Hardware validation](../development/hardware-validation.md): procedures for collecting new board and host evidence.

@@ -65,7 +65,7 @@ Arrows show the main dependency and service paths, not every include or callback
 - **Drivers** and **platform services** do not depend on application headers. Project-specific policy stays above
   those reusable interfaces.
 
-The [SD-card driver design](sdcard/driver.md) details the storage driver and its ports. The
+The [SD-card driver design](sdcard/README.md) details the storage driver and its ports. The
 [boot settings design](settings.md) owns settings storage and application. The [USB HID reference](usb-hid.md)
 owns report layouts and command semantics.
 
@@ -85,7 +85,8 @@ owns report layouts and command semantics.
 ### Platform
 
 `firmware/src/platform/` contains reusable device services, including logging, system/clock setup, LED, temperature,
-boot settings, and storage. `platform/storage/` adapts the logical block interface to FatFs and owns media lifecycle
+boot settings, per-core CPU usage, static SRAM reservations, and storage.
+`platform/storage/` adapts the logical block interface to FatFs and owns media lifecycle
 and ownership policy. Its public interfaces avoid exposing a specific SD transport to callers.
 
 ### Integrations
@@ -308,7 +309,7 @@ or reply draining is outstanding.
 PicoForge pins the Pico SDK, FreeRTOS-Kernel, FatFs, and Embedded CLI in `firmware/third_party/`. TinyUSB is supplied
 through the Pico SDK. The build selects the supported MCU port and SD transport; it does not add a second SDK
 checkout or runtime transport registry. Dependency versions, build options, and test procedures are maintained in
-the [firmware testing guide](../development/firmware-testing.md) and source manifests.
+the [firmware testing guide](../development/firmware.md) and source manifests.
 
 ## Core and Runtime Policy
 
@@ -334,7 +335,8 @@ Unused fill bytes are an observation, not certified margin because unwritten sta
 
 ## Testing and Validation
 
-Use [firmware testing](../development/firmware-testing.md) for builds and hardware acceptance,
+Use [firmware development](../development/firmware.md) for builds,
+[hardware validation](../development/hardware-validation.md) for board checks,
 [host development](../development/host-tools.md) for dashboard tests, and the
 [test ownership index](../../tests/README.md) for fixtures and suite boundaries. The
 [release guide](../development/releases.md) owns current CI matrices, package contents, and publication. Historical

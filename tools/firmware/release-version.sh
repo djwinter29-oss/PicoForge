@@ -11,5 +11,5 @@ if [ "$#" -ne 1 ] || [ "$(printf '%s\n' "$tag" | tr -d '\n')" != "$tag" ] || ! p
     exit 1
 fi
 script_dir=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
-cmake -DPF_FIRMWARE_VERSION="$version" -P "$script_dir/../../firmware/version.cmake" >&2
+cmake -DPF_FIRMWARE_VERSION="$version" -P "$script_dir/../../firmware/cmake/version.cmake" >&2
 printf '%s\n' "$version"

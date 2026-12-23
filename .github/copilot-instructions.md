@@ -19,6 +19,8 @@
 
 ## Testing
 
+- Use the repository-root `.venv` for Python-based tests and test tools; follow
+  `docs/development/README.md#python-test-environment`. Isolated package-installation checks may use a separate venv.
 - Check behavior and meaningful configuration or architecture invariants, not exact dependency versions, prose, or the
   source spelling of assertions already executed by runtime tests.
 - Parse structured configuration when order and formatting are irrelevant.

@@ -94,5 +94,5 @@ CDC briefly, resume, and confirm output arrives without a board reset. No
 formatting or card writes are needed for the read-only check. Verify the storage
 commands first using an existing file and `storage unmount`; only test mutations on a
 disposable file after backing up the card. Follow the
-[storage lifecycle board checks](firmware-testing.md#storage-lifecycle-board-checks) for startup mounting,
+[storage lifecycle board checks](hardware-validation.md#storage-lifecycle-board-checks) for startup mounting,
 automatic USB handoff/remount, busy rejection, and failure cases. Do not reset while a filesystem command is in progress.

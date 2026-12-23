@@ -3,7 +3,7 @@
 [Documentation](../README.md) / [User guides](README.md)
 
 This guide owns the benchmark's safety rules, execution workflow, measurement boundaries, and result interpretation.
-For card-driver behavior, see the [SD-card driver design](../reference/sdcard/driver.md);
+For card-driver behavior, see the [SD-card driver design](../reference/sdcard/README.md);
 for wiring and transport constraints, see [SD-card physical links](../reference/sdcard/physical-links.md).
 
 The host UI/API calls this benchmark a self-test. It uses the already-mounted volume; Start does not mount it.
@@ -104,14 +104,14 @@ excluded from write averages, so record preallocated and normal results
 separately. This mode changes allocation and wear behavior, may need contiguous
 free space, and is not a raw-driver benchmark. The driver has no phase profiling; use an external trace for
 per-phase timing, see
-[performance controls and status](../reference/sdcard/driver.md#performance-controls-and-status).
+[performance controls and status](../reference/sdcard/resources-and-performance.md#performance-controls-and-status).
 
 ## Implementation and Checks
 
-- [Self-test HTTP API](../development/host-tools.md#self-test-api) and
+- [Self-test HTTP API](../reference/host-api.md#self-test-api) and
   [HID reports](../reference/usb-hid.md#report-id-11-storage-benchmark-status)
-- [Driver write workflow](../reference/sdcard/driver.md#write-workflow) and
-  [resource budget](../reference/sdcard/driver.md#peripheral-and-memory-budget)
+- [Driver write workflow](../reference/sdcard/transfers.md#write-workflow) and
+  [resource budget](../reference/sdcard/resources-and-performance.md#peripheral-and-memory-budget)
 - [Benchmark build options and focused checks](../reference/build-configuration.md#validate-the-selected-variant)
 
 ## Measurement Records

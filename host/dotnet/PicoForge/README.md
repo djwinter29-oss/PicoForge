@@ -90,9 +90,9 @@ dotnet test host/dotnet/PicoForge.sln --configuration Release --filter "Category
 For API exploration, set `ASPNETCORE_ENVIRONMENT=Development` to expose `/openapi/v1.json`.
 Requests select a board with `?board=<id>` from `GET /api/boards`; `GET /api/status` returns its current snapshot.
 The [host development guide](../../../docs/development/host-tools.md) owns shared frontend checks,
-[API contracts](../../../docs/development/host-tools.md#shared-api-contract),
-[command ownership](../../../docs/development/host-tools.md#command-ownership-and-cancellation) and
-[.NET lifecycle design](../../../docs/development/host-tools.md#net-host-lifecycle).
+[API contracts](../../../docs/reference/host-api.md#shared-api-contract),
+[command ownership](../../../docs/reference/host-api.md#command-ownership-and-cancellation) and
+[.NET lifecycle design](../../../docs/reference/host-api.md#net-host-lifecycle).
 The [HID reference](../../../docs/reference/usb-hid.md) owns the wire protocol.
 Passing host tests does not establish physical USB/storage reliability; use the
-[.NET hardware procedure](../../../docs/development/host-tools.md#qualify-the-net-host-with-hardware).
+[.NET hardware procedure](../../../docs/development/hardware-validation.md#qualify-the-net-host-with-hardware).

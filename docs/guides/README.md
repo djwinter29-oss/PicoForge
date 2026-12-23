@@ -13,13 +13,14 @@ Already running firmware? Pick the operation below. For your first board, start 
 | Python | You want a local USB HID dashboard or command-line diagnostics | [Python guide](../../host/python/README.md) |
 | .NET | You want a self-contained native USB HID host | [.NET guide](../../host/dotnet/PicoForge/README.md) |
 
-Run only one dashboard/HID monitor per board. The component guides own their prerequisites and launch commands.
+Run only one dashboard/HID monitor per board. To use a serial terminal instead, open the
+[USB CDC console](console.md#terminal).
 
 ## Board Operations
 
 | Task | Guide |
 | --- | --- |
-| Wire an SD breakout, monitor UART, or debug probe | [Hardware setup](hardware.md) |
+| Connect an SD breakout, a monitor UART or a debug probe | [Hardware setup](hardware.md) |
 | Read files, share the card over USB, or safely remove it | [SD-card storage](storage.md) |
 | Use CDC/TCP commands, format media, or recover faulted MSC | [Console](console.md) |
 | Provision Wi-Fi and a Control key, then connect over BLE | [Wireless](wireless.md) |

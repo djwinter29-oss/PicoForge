@@ -330,7 +330,7 @@ def test_host_validation_covers_three_os_and_two_python_versions():
 def test_shared_dashboard_boundaries_and_both_native_hosts_have_browser_validation():
     workflow = (ROOT / ".github/workflows/host-validation.yml").read_text()
     assert "tsc --project host/web/tsconfig.json" in workflow
-    assert "-r host/web/tests/browser/requirements.txt" in workflow
+    assert "python tools/test_env/setup.py browser --github-path" in workflow
     assert "run: python host/web/tests/browser/run.py" in workflow
     assert workflow.index("- name: Install Python host dependencies") < workflow.index(
         "- name: Run shared browser checks through Python and .NET hosting")

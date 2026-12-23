@@ -25,7 +25,7 @@
 #include "usb_msc.h"
 #include "platform/storage/fatfs_volume.h"
 #include "app/storage/storage_worker.h"
-#include "app/runtime_stats.h"
+#include "platform/runtime_stats.h"
 #if PF_ENABLE_WIRELESS
 #include "app/wireless/wireless.h"
 #include "app/wireless/wireless_auth.h"

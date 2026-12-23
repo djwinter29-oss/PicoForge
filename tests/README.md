@@ -31,10 +31,13 @@ See [firmware test guidance](../firmware/tests/README.md) for test placement, sc
 Run from the repository root:
 
 ```sh
-python3 -m pip install -r tests/requirements.txt
+python3 tools/test_env/setup.py project
+source .venv/bin/activate
 python3 -m pytest tests -m contracts
 ```
 
+See the [shared test environment](../docs/development/README.md#python-test-environment) for Windows activation
+and additional profiles.
 These tests require initialized TinyUSB/FreeRTOS sources, host GCC, CMake, Ruby and Arm GNU `nm`/`readelf`,
 but do not compile firmware or require a connected board.
 The FatFs integration regression uses only temporary sparse files (1 MiB, 16 MiB, 1 GiB, 4 GiB, 32 GiB and 128 GiB
@@ -82,7 +85,7 @@ python3 -m pytest tests/artifacts/test_msc_elf.py -m artifacts \
 
 `validate.sh` builds the four Pico/Pico 2 × SDIO/SPI FreeRTOS combinations and invokes the MSC artifact check.
 The bare-metal port artifact test is a separate developer-only direct CMake
-smoke check, not a product build. See the [driver smoke build instructions](../docs/reference/sdcard/driver.md#execution-environment-ports)
+smoke check, not a product build. See the [driver smoke build instructions](../docs/reference/sdcard/README.md#execution-environment-ports)
 and supply its build directory explicitly:
 
 ```sh
@@ -98,15 +101,15 @@ builds nor flashes firmware. Missing inputs fail explicitly.
 ## Hardware Test Documentation
 
 The [evidence index](../docs/evidence/README.md) tracks qualification gaps, review dispositions, and historical results.
-Current [firmware procedures](../docs/development/firmware-testing.md#hardware-validation) and
-[host procedures](../docs/development/host-tools.md#qualify-the-python-host-with-hardware) live in development;
+Current [firmware procedures](../docs/development/hardware-validation.md#hardware-validation) and
+[host procedures](../docs/development/hardware-validation.md#qualify-the-python-host-with-hardware) live in development;
 wiring is in the [hardware guide](../docs/guides/hardware.md).
 Procedures requiring a board or probe should distinguish a partial run from a complete pass.
 
 ## Project Validation
 
-Install the pinned [pytest dependency](requirements.txt) in your Python environment
-before running project validation. All project Python tests use pytest discovery,
+Install the `project` profile in the shared test environment before running project validation.
+All project Python tests use pytest discovery,
 registered markers and normal assertions. PIO timing combinations and artifact
 inputs are parametrized so failures identify the individual case.
 The root [pyproject.toml](../pyproject.toml) configures discovery and markers

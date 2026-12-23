@@ -23,4 +23,4 @@ FatFs is compiled and linked by the firmware build. PicoForge's FatFs configurat
 [`firmware/src/integration/fatfs/`](../../src/integration/fatfs/); the disk-I/O adapter is
 [`fatfs_disk.c`](../../src/platform/storage/fatfs_disk.c). Current mounting and storage-ownership behavior is
 documented in the [storage guide](../../../docs/guides/storage.md) and
-[SD-card driver reference](../../../docs/reference/sdcard/driver.md). Physical card I/O is not yet hardware-validated.
+[SD-card driver reference](../../../docs/reference/sdcard/README.md). Physical card I/O is not yet hardware-validated.

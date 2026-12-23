@@ -8,7 +8,7 @@ application, board, driver, integration and platform code, and mirror the corres
 host source collection.
 
 For prerequisites, setup, run commands, and coverage, use the
-[firmware test workflow](../../docs/development/firmware-testing.md#firmware-unit-tests). This page owns test
+[firmware test workflow](../../docs/development/firmware.md#firmware-unit-tests). This page owns test
 placement and fixture rules.
 
 ## Test Placement
@@ -46,8 +46,9 @@ protocol and platform unit tests. Tests mirror the production source tree:
 
 | Behavior | Test directory |
 | --- | --- |
-| Native/SPI initialization, transfers, CRC faults and recovery | [drivers/sdcard/link](drivers/sdcard/link), [sdio_pio](drivers/sdcard/sdio_pio), [spi](drivers/sdcard/spi) |
-| Physical SPI and SDIO-PIO lifecycle, dispatch, wire operations and interrupt-wait races | [drivers/sdcard/link](drivers/sdcard/link), [sdio_pio](drivers/sdcard/sdio_pio), [spi](drivers/sdcard/spi) |
+| Shared SD protocol, link descriptors and recovery | [drivers/sdcard](drivers/sdcard) |
+| Native initialization, host transfers, PIO lifecycle and interrupt-wait races | [sdio](drivers/sdcard/sdio) |
+| SPI initialization, board binding and wire operations | [spi](drivers/sdcard/spi) |
 | FreeRTOS SD reservation and storage ownership integration | [platform/storage](platform/storage), `test_storage_media_freertos_serialization_*` |
 | SD media ownership and byte transfers with the bare-metal port | [platform/storage](platform/storage), `test_storage_media_baremetal_*` |
 | Media configuration, owner-gated I/O and neutral status | [platform/storage](platform/storage) |
@@ -57,7 +58,8 @@ protocol and platform unit tests. Tests mirror the production source tree:
 | Boot-config record validation and platform flash persistence | [config](config), [platform](platform) |
 | Logical blocks, FatFs disk results/geometry/protection, and volume lifecycle | [platform/storage](platform/storage) |
 | USB memory reports, self-test admission and MSC callback behavior | [app/usb](app/usb) |
-| Interval CPU accounting, first-sample availability and 64-bit runtime deltas | [integration/freertos](integration/freertos) |
+| TCP CLI sessions | [app/wireless/wifi](app/wireless/wifi) |
+| Interval CPU accounting, first-sample availability and 64-bit runtime deltas | [platform](platform/test_runtime_stats.c) |
 
 ## Fixture Boundaries and Special Checks
 
@@ -80,9 +82,9 @@ board-binding files even though they now share these directories.
 Both fused-copy variants compile the same consolidated protocol implementation in their
 [disabled](drivers/sdcard/test_sd_protocol_copy_fused0.c) and
 [enabled](drivers/sdcard/test_sd_protocol_copy_fused1.c) tests.
-Common descriptor tests live in [test_sd_link.c](drivers/sdcard/link/test_sd_link.c). Static lifecycle and raw byte/wire
+Common descriptor tests live in [test_sd_link.c](drivers/sdcard/test_sd_link.c). Static lifecycle and raw byte/wire
 validation tests run against the concrete [SPI](drivers/sdcard/spi/test_spi.c) and
-[SDIO-PIO](drivers/sdcard/sdio_pio/test_sdio_pio.c) backends. SPI protocol tests use compile-time call substitution
+[SDIO-PIO](drivers/sdcard/sdio/test_sdio_pio.c) backends. SPI protocol tests use compile-time call substitution
 for clock and selection failures rather than mutable operation tables. Cross-layer HID/card-unavailable scenarios belong to
 [test_usb_hid_sd_responsiveness.c](app/usb/test_usb_hid_sd_responsiveness.c), matching the HID source module.
 

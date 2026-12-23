@@ -2,7 +2,8 @@
 
 [Documentation](README.md)
 
-Set up firmware and a host connection, then try board monitoring and optional SD-card storage.
+You need a supported Pico board and a USB data cable. You can verify board identity and live uptime without an
+SD card or wireless setup. Already running PicoForge? [Connect a dashboard or console](#4-choose-a-dashboard-or-console).
 
 ## Before You Connect
 
@@ -16,6 +17,10 @@ Set up firmware and a host connection, then try board monitoring and optional SD
   [test records](evidence/records/README.md) for the scope and limits of existing measurements.
 
 ## 1. Get or Build the Firmware
+
+Match the image to your [board model](guides/hardware.md#board-and-build-selection). If you plan to use storage,
+match `SPI` or `SDIO_PIO` to the [breakout wiring](guides/hardware.md#memory-and-storage-connections).
+You cannot switch transports in the dashboard.
 
 ### Download and verify
 
@@ -31,34 +36,8 @@ The same check applies to downloaded host archives. If packages are not yet publ
 
 ### Build from source
 
-Install Git with submodule support, CMake, Ninja, and `arm-none-eabi-gcc`.
-
-Clone the repository and enter the checkout:
-
-```sh
-git clone https://github.com/djwinter29-oss/PicoForge.git
-cd PicoForge
-```
-
-From the repository root:
-
-```sh
-git submodule update --init --recursive
-tools/firmware/build.sh --board pico2 --sdcard-transport SDIO_PIO
-```
-
-Choose `--board pico` for the original Pico and `--board pico2` for Pico 2. The build script also accepts `pico_w`
-and `pico2_w`; use firmware that matches your board. Choose `--sdcard-transport SPI` or `SDIO_PIO` to match your
-breakout wiring. Transport is selected at build time, not when connecting a dashboard.
-Add `--benchmark OFF` or `--wireless OFF` to leave out
-[optional modules](reference/build-configuration.md#optional-modules).
-
-The build creates a separate directory for each board/transport pair, such as `build/firmware-pico2-SDIO_PIO/`.
-Stock-clock Pico 2 builds produce a dated image named `pico_forge_rp2350_150_<YYYYMMDD>.uf2`; Pico builds use
-`pico_forge_rp2040_125_<YYYYMMDD>.uf2`. For component defaults and supported combinations, see
-[build configuration](reference/build-configuration.md).
-Select clock and SD-speed profiles through the [dashboard settings](reference/settings.md#host-dashboard-settings),
-not build options.
+If you need a custom build or no release is available, follow the
+[firmware build instructions](development/firmware.md#prerequisites). Return here with the resulting `.uf2` file.
 
 ## 2. Flash the Board
 
@@ -68,13 +47,9 @@ not build options.
 
 ## 3. Connect the Hardware
 
-Basic monitoring works without SD-card hardware. For storage, wire a compatible 3.3 V SD-card breakout and card
-using the [hardware setup guide](guides/hardware.md). Verify the breakout pinout and board connections before
-enabling storage.
-
-The hardware guide also covers independent monitor UART logging and SWD debugging. Monitor UART wiring follows
-the [PicoUart board setup](https://github.com/djwinter29-oss/PicoUart/blob/main/docs/hardware-setup.md) approach,
-but PicoForge is not a multi-port UART bridge; use USB CDC for the command console.
+For monitoring only, leave the USB cable connected and continue to step 4.
+For storage, **disconnect power before wiring** a compatible 3.3 V SD-card breakout. Follow the
+[hardware setup guide](guides/hardware.md), verify the pinout, insert a backed-up card and reconnect USB.
 
 ## 4. Choose a Dashboard or Console
 

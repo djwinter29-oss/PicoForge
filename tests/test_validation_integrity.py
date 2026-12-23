@@ -21,17 +21,16 @@ pytestmark = pytest.mark.contracts
 def test_ceedling_tests_match_source_module_names():
     source_root = ROOT / 'firmware/src'
     test_root = ROOT / 'firmware/tests'
-    sources = list(source_root.rglob('*.c'))
     tests = sorted(test_root.rglob('test_*.c'))
     assert tests
     for test in tests:
         relative = test.relative_to(test_root)
         candidates = [
-            source for source in sources
+            source for source in (source_root / relative.parent).glob('*.c')
             if test.stem == f'test_{source.stem}' or test.stem.startswith(f'test_{source.stem}_')
         ]
         assert candidates, (
-            f'{relative}: expected test_<source_basename>[_<scenario>].c matching a source module'
+            f'{relative}: expected test_<source_basename>[_<scenario>].c matching a module in {source_root / relative.parent}'
         )
 
 

@@ -4,7 +4,7 @@
 
 Use this reference to select firmware components and choose the checks for that configuration.
 Run commands from the repository root after initializing the pinned submodules. Toolchain setup and normal
-build commands belong in [firmware development](../development/firmware-testing.md).
+build commands belong in [firmware development](../development/firmware.md).
 
 ## Optional Modules
 
@@ -70,10 +70,10 @@ clears them automatically. Flash the resulting UF2 as described in
 | Benchmark behavior | `tools/validation/setup-ceedling-testing.sh test:test_file_benchmark`; build benchmark ON and OFF. |
 | Optional module gating | `test:test_usb_hid_modules_disabled`, `tests/contracts/test_led_runtime.py`, `tests/contracts/test_firmware_version.py`; PR CI builds every board/transport with both modules OFF. |
 | SD protocol or transport | Focused mirrored C tests, then build both SPI and SDIO on the affected MCU. |
-| Bare-metal port | [Driver smoke build and artifact checks](sdcard/driver.md#execution-environment-ports); do not treat it as an application image. |
-| Fused copy or IRQ waits | [Controlled comparison procedure](sdcard/driver.md#performance-controls-and-status), including both option states; IRQ waits also require synchronization tests. |
+| Bare-metal port | [Driver smoke build and artifact checks](sdcard/README.md#execution-environment-ports); do not treat it as an application image. |
+| Fused copy or IRQ waits | [Controlled comparison procedure](sdcard/resources-and-performance.md#performance-controls-and-status), including both option states; IRQ waits also require synchronization tests. |
 | USB-visible capabilities | Host report/control tests and the affected firmware variants; benchmark-free builds must disable unsupported controls. |
 
 Test placement and required artifact inputs are defined in the [test ownership index](../../tests/README.md).
-The [hardware acceptance procedures](../development/firmware-testing.md#hardware-validation) remain necessary for
+The [hardware acceptance procedures](../development/hardware-validation.md#hardware-validation) remain necessary for
 physical behavior. A successful configuration or cross-build does not qualify an optional optimization.
